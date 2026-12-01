@@ -22,4 +22,3 @@ GitHub Pages'te ve bilgisayarda dosya olarak açıldığında yapay zekâ çalı
 | `logo/` | İşaret, yatay logo, uygulama ikonu ve logo sayfası |
 | `sunucu/` | Yapay zekâ ara sunucusu (Cloudflare Worker + OpenRouter) ve kurulum rehberi |
 
-Proje notları ayrı bir belge olarak paylaşıldı.
