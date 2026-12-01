@@ -2,9 +2,8 @@
 
 ELT bölümüne YDT'nin test alışkanlıklarıyla gelen birinci sınıf öğrencisi için vaka tabanlı bir akademik düşünme prototipi. Bu uygulama tasarımında öğrenci bir sınıf vakasını okur, kendi cümleleriyle tartışır, fikirlerinin akademik adlarını görür ve karma dilli raporunu yazıp sözlü geri bildirim alır.
 
-## Nasıl açılır
-
-`index.html` dosyasını tarayıcıda aç ya da GitHub Pages'te yayımla. Telefon ekranı (390 px) için tasarlandı; üstteki gri çubuktan ekranlar arasında geçebilir, koyu temayı açabilirsin.
+## Nasıl kullanılır
+ Telefon ekranı (390 px) için tasarlandı; üstteki gri çubuktan ekranlar arasında geçebilir, koyu temayı açabilirsin.
 
 GitHub Pages'te ve bilgisayarda dosya olarak açıldığında yapay zekâ çalışmaz, prototip elle yazılmış senaryolu akışla ilerler. Yapay zekâlı sürüm için `sunucu/KURULUM.md` dosyasındaki adımlar izlenmeli.
 
