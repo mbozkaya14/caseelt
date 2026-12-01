@@ -1,8 +1,6 @@
 # CaseELT
 
-ELT bölümüne YDT'nin test alışkanlıklarıyla gelen birinci sınıf öğrencisi için vaka tabanlı bir akademik düşünme prototipi. İlk vibecoding çalışmamdır.
-
-Öğrenci bir sınıf vakasını okur, kendi cümleleriyle tartışır, fikirlerinin akademik adlarını görür ve karma dilli raporunu yazıp sözlü geri bildirim alır.
+ELT bölümüne YDT'nin test alışkanlıklarıyla gelen birinci sınıf öğrencisi için vaka tabanlı bir akademik düşünme prototipi. Bu uygulama tasarımında öğrenci bir sınıf vakasını okur, kendi cümleleriyle tartışır, fikirlerinin akademik adlarını görür ve karma dilli raporunu yazıp sözlü geri bildirim alır.
 
 ## Nasıl açılır
 
