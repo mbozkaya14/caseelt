@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CaseELT · İmza bileşen: Fikir ve kavram çifti · İskelet ekranı</title>
+<style>
+/* =====================================================================
+   CaseELT · tokens.css
+   Rol bazlı tasarım token'ları. Marka rengi: #6C398B (HSL 277° 42% 38%)
+   Bileşenler yalnızca rol token'larını kullanır; sabit hex yazılmaz.
+   Kontrast (WCAG 2.x): her metin/zemin çifti ≥ 4,5:1, arayüz kenarları ≥ 3:1.
+   ===================================================================== */
+
+/* ---------- Açık tema (varsayılan) ---------- */
+:root,
+[data-theme="light"] {
+  /* Marka rolleri */
+  --color-primary: #6C398B;          /* buton zemini, vurgu metni   · beyaz/primary 8,09 · primary/surface 8,09 */
+  --color-primary-active: #532C6B;   /* basılı buton                · on-primary üzerinde 10,82 */
+  --color-on-primary: #FFFFFF;       /* primary üstündeki metin */
+  --color-primary-soft: #F0EBF3;     /* etiket, ilerleme izi, vurgulu alan · primary/soft 6,89 · text/soft 15,09 */
+
+  /* Metin rolleri */
+  --color-text: #18181B;             /* text/surface 17,72 · text/bg 16,12 */
+  --color-text-muted: #52525B;       /* muted/surface 7,73 · muted/bg 7,03 · muted/soft 6,58 */
+
+  /* Zemin rolleri */
+  --color-bg: #F4F4F5;
+  --color-surface: #FFFFFF;
+
+  /* Kenar rolleri */
+  --color-border: #E4E4E7;           /* yalnızca süs amaçlı ayırıcılar */
+  --color-border-strong: #71717A;    /* giriş alanı ve ikincil buton kenarı · surface üzerinde 4,83 (≥ 3:1) */
+
+  /* Durum ve odak */
+  --color-error: #B91C1C;            /* error/surface 6,47 · error/bg 5,89 */
+  --color-focus: var(--color-primary);
+}
+
+/* ---------- Koyu tema ---------- */
+/* Marka tonu korunur (277°), açıklık %70'e çıkarılır: #6C398B koyu zeminde 1,84:1 verir. */
+[data-theme="dark"] {
+  --color-primary: #BA92D3;          /* primary/surface 5,77 · primary/bg 6,87 */
+  --color-primary-active: #CDB0E0;   /* on-primary üzerinde 9,18 */
+  --color-on-primary: #18181B;       /* koyu metin · on-primary/primary 6,87 */
+  --color-primary-soft: #31223D;     /* primary/soft 5,71 · text/soft 14,10 */
+
+  --color-text: #FAFAFA;             /* text/surface 14,27 · text/bg 16,97 */
+  --color-text-muted: #A1A1AA;       /* muted/surface 5,81 · muted/bg 6,91 · muted/soft 5,74 */
+
+  --color-bg: #18181B;
+  --color-surface: #27272A;
+
+  --color-border: #3F3F46;
+  --color-border-strong: #8B8B94;    /* surface üzerinde 4,41 (≥ 3:1) */
+
+  --color-error: #F87171;            /* error/surface 5,38 · error/bg 6,40 */
+  --color-focus: var(--color-primary);
+}
+
+/* İşletim sistemi koyu tema isterse, sayfa açıkça açık temaya zorlanmadıkça koyu tema */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-primary: #BA92D3;
+    --color-primary-active: #CDB0E0;
+    --color-on-primary: #18181B;
+    --color-primary-soft: #31223D;
+    --color-text: #FAFAFA;
+    --color-text-muted: #A1A1AA;
+    --color-bg: #18181B;
+    --color-surface: #27272A;
+    --color-border: #3F3F46;
+    --color-border-strong: #8B8B94;
+    --color-error: #F87171;
+  }
+}
+
+/* ---------- Ölçekler (temadan bağımsız) ---------- */
+:root {
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-full: 999px;
+
+  --font-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  /* Okuma yazı tipi: vaka başlıkları ve öğrencinin kendi cümleleri için (cihazdaki serif) */
+  --font-reading: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Noto Serif", "DejaVu Serif", serif;
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 20px;
+  --font-size-xl: 24px;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --line-height-tight: 1.25;
+  --line-height-body: 1.5;
+
+  --border-width: 1px;
+  --focus-width: 2px;
+  --device-width: 390px;
+  --device-height: 844px;
+  --bar-height: 8px;
+  --step-marker: 24px;
+  --skel-line: 12px;
+  --skel-title: 20px;
+  --skel-button: 52px;
+  --duration-pulse: 1.5s;
+}
+
+
+/* =====================================================================
+   İmza bileşen: Fikir ve kavram çifti (.pair)
+   Öğrencinin cümlesi serif ve asılı tırnakla üstte; kısa nötr çizgi;
+   akademik adı sans-serif altta. Kart değildir: zeminin üstünde durur.
+   Durumlar: .is-pending (eşleşmedi) · .is-matched (eşleşti) · .is-questioned (sorgulanacak)
+   ===================================================================== */
+.pair { padding: var(--space-md) 0; border-bottom: var(--border-width) solid var(--color-border); }
+.pair:first-of-type { border-top: var(--border-width) solid var(--color-border); }
+.pair-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); }
+.pair-source { font-size: var(--font-size-xs); color: var(--color-text-muted); }
+.pair-quote {
+  font-family: var(--font-reading);
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-tight);
+  color: var(--color-text);
+  margin-top: var(--space-xs);
+  text-indent: -0.42em;           /* asılı tırnak: harfler sol kenarla hizalı */
+}
+.pair-rule { width: var(--space-lg); border-top: var(--border-width) solid var(--color-border-strong); margin: var(--space-md) 0 var(--space-sm); }
+.pair-concept { font-size: var(--font-size-sm); color: var(--color-text); }
+.pair-concept b { font-weight: var(--font-weight-semibold); }
+.pair-concept em { font-style: italic; color: var(--color-text-muted); }
+.pair-def { font-size: var(--font-size-sm); color: var(--color-text-muted); margin-top: var(--space-xs); }
+.pair-src { font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: var(--space-xs); }
+.pair-note { font-size: var(--font-size-sm); color: var(--color-text-muted); }
+.pair-flag { font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); color: var(--color-text); background-color: var(--color-surface); border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-sm); padding: 0 var(--space-xs); margin-left: var(--space-xs); }
+.pair-question { font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--color-text); margin-top: var(--space-sm); }
+.pair-delete { background: none; border: none; padding: var(--space-xs); font-family: inherit; font-size: var(--font-size-xs); color: var(--color-text-muted); text-decoration: underline; cursor: pointer; }
+
+/* =====================================================================
+   Sayfa ve iskelet ekranı (v2 dili)
+   ===================================================================== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-base); line-height: var(--line-height-body); background-color: var(--color-bg); color: var(--color-text); padding: var(--space-lg) var(--space-md); }
+button { font-family: inherit; }
+button:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-width); }
+
+.layout { display: flex; flex-wrap: wrap; gap: var(--space-xl); justify-content: center; align-items: flex-start; }
+.column { width: var(--device-width); }
+.column-title { font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); margin-bottom: var(--space-xs); }
+.column-lead { font-size: var(--font-size-sm); color: var(--color-text-muted); margin-bottom: var(--space-lg); }
+.spec-label { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-text-muted); margin: var(--space-lg) 0 var(--space-xs); }
+.spec-notes { list-style: none; margin-top: var(--space-lg); border-top: var(--border-width) solid var(--color-border); padding-top: var(--space-md); }
+.spec-notes li { font-size: var(--font-size-sm); color: var(--color-text-muted); padding: var(--space-xs) 0; }
+.spec-notes b { color: var(--color-text); font-weight: var(--font-weight-semibold); }
+
+/* Prototip seçiciler */
+.proto { display: flex; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; background-color: var(--color-surface); margin-bottom: var(--space-sm); }
+.proto button { flex: 1; background: none; border: none; border-right: var(--border-width) solid var(--color-border); padding: var(--space-sm); font-size: var(--font-size-xs); color: var(--color-text-muted); cursor: pointer; }
+.proto button:last-child { border-right: none; }
+.proto button[aria-pressed="true"] { color: var(--color-text); font-weight: var(--font-weight-semibold); background-color: var(--color-bg); }
+
+/* Telefon */
+.device { width: var(--device-width); height: var(--device-height); background-color: var(--color-bg); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; display: flex; flex-direction: column; }
+.topbar { padding: var(--space-lg) var(--space-md) var(--space-sm); }
+.topbar-row { display: flex; justify-content: space-between; align-items: baseline; }
+.crumb { font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); }
+.step { font-size: var(--font-size-xs); color: var(--color-text-muted); }
+.track { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-xs); margin-top: var(--space-sm); }
+.track span { height: var(--space-xs); border-radius: var(--radius-full); background-color: var(--color-primary-soft); }
+.track span.done { background-color: var(--color-primary); }
+
+.view { display: none; flex: 1; flex-direction: column; min-height: 0; }
+.view.is-visible { display: flex; }
+.scroll { flex: 1; overflow-y: auto; padding: var(--space-md) var(--space-md) var(--space-xl); }
+.scroll > section + section { margin-top: var(--space-xl); }
+.intro > * + * { margin-top: var(--space-xs); }
+.reading-title { font-family: var(--font-reading); font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); }
+p { font-size: var(--font-size-sm); color: var(--color-text-muted); }
+.section-label { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-text-muted); margin-bottom: var(--space-sm); }
+.case-text { font-size: var(--font-size-sm); color: var(--color-text); }
+
+/* Boş yuva: öğrencinin dolduracağı bölüm */
+.slot { border: var(--border-width) dashed var(--color-border-strong); border-radius: var(--radius-md); padding: var(--space-md); }
+.slot-q { font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--color-text); }
+.slot > * + * { margin-top: var(--space-xs); }
+
+/* Alt eylem çubuğu */
+.actionbar { border-top: var(--border-width) solid var(--color-border); background-color: var(--color-surface); padding: var(--space-sm) var(--space-md) var(--space-md); }
+.actionbar > * + * { margin-top: var(--space-sm); }
+.btn-primary { display: block; width: 100%; background-color: var(--color-primary); color: var(--color-on-primary); border: none; border-radius: var(--radius-md); font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); padding: var(--space-md); cursor: pointer; }
+.btn-primary:active { background-color: var(--color-primary-active); }
+.btn-link { background: none; border: none; padding: var(--space-xs) 0; font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--color-text); text-decoration: underline; text-underline-offset: var(--space-xs); cursor: pointer; }
+
+/* Yükleniyor ve hata */
+.skel { background-color: var(--color-border); border-radius: var(--radius-sm); animation: pulse var(--duration-pulse) infinite; }
+.skel-line { height: var(--skel-line); margin-top: var(--space-xs); }
+.skel-quote { height: var(--font-size-lg); margin-top: var(--space-xs); }
+.w-30 { width: 30%; } .w-50 { width: 50%; } .w-70 { width: 70%; } .w-85 { width: 85%; } .w-100 { width: 100%; }
+.skel-rule { width: var(--space-lg); height: var(--border-width); margin: var(--space-md) 0 var(--space-sm); }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+.error-box { border: var(--border-width) solid var(--color-error); border-radius: var(--radius-md); background-color: var(--color-surface); padding: var(--space-md); }
+.error-box > * + * { margin-top: var(--space-xs); }
+.error-title { font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); color: var(--color-error); line-height: var(--line-height-tight); }
+</style>
+</head>
+<body>
+
+<div class="proto" role="group" aria-label="Tema" style="max-width: var(--device-width); margin: 0 auto var(--space-lg);">
+  <button type="button" data-theme-set="light" aria-pressed="true">Açık tema</button>
+  <button type="button" data-theme-set="dark" aria-pressed="false">Koyu tema</button>
+</div>
+
+<div class="layout">
+
+  <!-- ===================== BİLEŞEN TANIMI ===================== -->
+  <section class="column" aria-labelledby="spec-title">
+    <h1 class="column-title" id="spec-title">İmza bileşen: Fikir ve kavram çifti</h1>
+    <p class="column-lead">Öğrencinin kendi cümlesi üstte, akademik adı altta. CaseELT'te öğrencinin fikri nerede görünürse görünsün bu biçimde görünür.</p>
+
+    <p class="spec-label">1 · Eşleşti</p>
+    <article class="pair is-matched">
+      <div class="pair-head"><span class="pair-source">Senin fikrin · Tartışma</span></div>
+      <blockquote class="pair-quote">“Arkadaşları güldü, artık konuşmak istemiyor.”</blockquote>
+      <div class="pair-rule" aria-hidden="true"></div>
+      <p class="pair-concept"><b>Duyuşsal filtre</b> · <em>affective filter</em></p>
+      <p class="pair-def">Kaygı ve utanç arttıkça öğrencinin dili kullanma ve öğrenme isteği azalır.</p>
+      <p class="pair-src">Krashen (1982)</p>
+    </article>
+
+    <p class="spec-label">2 · Sorgulanacak</p>
+    <article class="pair is-questioned">
+      <div class="pair-head"><span class="pair-source">Senin fikrin · Tartışma</span></div>
+      <blockquote class="pair-quote">“Bu hata Türkçeden geliyor.”</blockquote>
+      <div class="pair-rule" aria-hidden="true"></div>
+      <p class="pair-concept"><b>Anadil aktarımı</b> · <em>L1 transfer</em><span class="pair-flag">Sorgulanacak</span></p>
+      <p class="pair-question">Bu hatayı farklı anadillerden öğrenciler de yapıyor. Bu bilgi açıklamanı nasıl değiştirir?</p>
+    </article>
+
+    <p class="spec-label">3 · Henüz eşleşmedi</p>
+    <article class="pair is-pending">
+      <div class="pair-head"><span class="pair-source">Senin fikrin · Tartışma</span></div>
+      <blockquote class="pair-quote">“Sınıf çok kalabalık, herkesin önünde konuşmak zor.”</blockquote>
+      <div class="pair-rule" aria-hidden="true"></div>
+      <p class="pair-note">Bu fikir için bir kavram önerimiz yok. Raporda kendi cümlenle kullanabilirsin.</p>
+    </article>
+
+    <ul class="spec-notes" aria-label="Bileşen kuralları">
+      <li><b>Cümle her zaman öğrencinin kendi yazdığı gibi kalır.</b> Düzeltilmez, kısaltılmaz.</li>
+      <li><b>Serif yalnızca öğrencinin sözleri ve vaka başlıkları içindir.</b> Kavram adı sans-serif.</li>
+      <li><b>Tırnak işareti asılır,</b> harfler sol kenarla hizalı kalır.</li>
+      <li><b>Kısa çizgi fikirden ada geçişi gösterir.</b> Renkli değildir, kart değildir.</li>
+      <li><b>Sorgulanacak durumda yanlış işareti yoktur;</b> yalnızca bir soru vardır.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== İSKELET EKRANI ===================== -->
+  <section class="column" aria-labelledby="screen-title">
+    <h1 class="column-title" id="screen-title">İskelet ekranı (Adım 3)</h1>
+    <p class="column-lead">Vaka #02 · Beş fikir: üçü kavramla eşleşti, biri sorgulanacak, biri eşleşmedi.</p>
+
+    <div class="proto" role="group" aria-label="Ekran hâli">
+      <button type="button" data-view="v-filled" aria-pressed="true">Dolu</button>
+      <button type="button" data-view="v-empty" aria-pressed="false">Boş</button>
+      <button type="button" data-view="v-loading" aria-pressed="false">Yükleniyor</button>
+      <button type="button" data-view="v-error" aria-pressed="false">Hata</button>
+    </div>
+
+    <div class="device">
+      <header class="topbar">
+        <div class="topbar-row">
+          <span class="crumb">Vaka #02 · İskelet</span>
+          <span class="step">Adım 3 / 4</span>
+        </div>
+        <div class="track" role="img" aria-label="4 adımdan 3. adım"><span class="done"></span><span class="done"></span><span class="done"></span><span></span></div>
+      </header>
+
+      <!-- DOLU -->
+      <div id="v-filled" class="view is-visible">
+        <main class="scroll">
+          <section class="intro">
+            <h2 class="reading-title">Fikirlerinin akademik adları var</h2>
+            <p>Tartışmada yazdığın 5 fikir raporunun iskeletine yerleşti.</p>
+          </section>
+
+          <section aria-labelledby="obs-l">
+            <h3 class="section-label" id="obs-l">Ne gözlendi? · Vakadan</h3>
+            <p class="case-text">Elif konuşma etkinliklerinde sessiz kalıyor. Öğretmen “He go” hatasını herkesin önünde düzelttikten sonra hiç söz almadı.</p>
+          </section>
+
+          <section aria-labelledby="why-l">
+            <h3 class="section-label" id="why-l">Neden oluyor?</h3>
+            <article class="pair is-matched">
+              <div class="pair-head"><span class="pair-source">Senin fikrin</span><button type="button" class="pair-delete" aria-label="“Hata yapmaktan korkuyor” fikrini sil">Sil</button></div>
+              <blockquote class="pair-quote">“Hata yapmaktan korkuyor.”</blockquote>
+              <div class="pair-rule" aria-hidden="true"></div>
+              <p class="pair-concept"><b>Yabancı dil kaygısı</b> · <em>foreign language anxiety</em></p>
+              <p class="pair-def">Yabancı dilde konuşurken yaşanan özel bir kaygı türü; hata yapma ve değerlendirilme korkusunu içerir.</p>
+              <p class="pair-src">Horwitz, Horwitz ve Cope (1986)</p>
+            </article>
+            <article class="pair is-matched">
+              <div class="pair-head"><span class="pair-source">Senin fikrin</span><button type="button" class="pair-delete" aria-label="“Arkadaşları güldü” fikrini sil">Sil</button></div>
+              <blockquote class="pair-quote">“Arkadaşları güldü, artık konuşmak istemiyor.”</blockquote>
+              <div class="pair-rule" aria-hidden="true"></div>
+              <p class="pair-concept"><b>Duyuşsal filtre</b> · <em>affective filter</em></p>
+              <p class="pair-def">Kaygı ve utanç arttıkça öğrencinin dili kullanma ve öğrenme isteği azalır.</p>
+              <p class="pair-src">Krashen (1982)</p>
+            </article>
+            <article class="pair is-matched">
+              <div class="pair-head"><span class="pair-source">Senin fikrin</span><button type="button" class="pair-delete" aria-label="“Öğretmen herkesin önünde düzeltti” fikrini sil">Sil</button></div>
+              <blockquote class="pair-quote">“Öğretmen herkesin önünde düzeltti.”</blockquote>
+              <div class="pair-rule" aria-hidden="true"></div>
+              <p class="pair-concept"><b>Düzeltici geri bildirim</b> · <em>corrective feedback</em></p>
+              <p class="pair-def">Öğretmenin hataya verdiği tepki. Hatayı doğrudan söylemek açık düzeltmedir; doğru biçimi akış içinde tekrar etmek (recast) başka bir türdür.</p>
+              <p class="pair-src">Lyster ve Ranta (1997)</p>
+            </article>
+            <article class="pair is-questioned">
+              <div class="pair-head"><span class="pair-source">Senin fikrin</span><button type="button" class="pair-delete" aria-label="“Bu hata Türkçeden geliyor” fikrini sil">Sil</button></div>
+              <blockquote class="pair-quote">“Bu hata Türkçeden geliyor.”</blockquote>
+              <div class="pair-rule" aria-hidden="true"></div>
+              <p class="pair-concept"><b>Anadil aktarımı</b> · <em>L1 transfer</em><span class="pair-flag">Sorgulanacak</span></p>
+              <p class="pair-question">Bu hatayı farklı anadillerden öğrenciler de yapıyor. Bu bilgi açıklamanı nasıl değiştirir?</p>
+            </article>
+          </section>
+
+          <section aria-labelledby="what-l">
+            <h3 class="section-label" id="what-l">Ne yapılabilir?</h3>
+            <div class="slot">
+              <p class="slot-q">Öğretmen Elif'i hem yeniden konuşturmak hem de hatasını düzeltmek için ne yapabilir?</p>
+              <p>Senin “Öğretmen herkesin önünde düzeltti” fikrin buraya köprü kuruyor. Bu bölümü raporu yazarken sen dolduracaksın.</p>
+            </div>
+          </section>
+
+          <section aria-labelledby="own-l">
+            <h3 class="section-label" id="own-l">Kendi cümlenle kalan fikirler</h3>
+            <article class="pair is-pending">
+              <div class="pair-head"><span class="pair-source">Senin fikrin</span><button type="button" class="pair-delete" aria-label="“Sınıf çok kalabalık” fikrini sil">Sil</button></div>
+              <blockquote class="pair-quote">“Sınıf çok kalabalık, herkesin önünde konuşmak zor.”</blockquote>
+              <div class="pair-rule" aria-hidden="true"></div>
+              <p class="pair-note">Bu fikir için bir kavram önerimiz yok. Raporda kendi cümlenle kullanabilirsin.</p>
+            </article>
+          </section>
+        </main>
+        <footer class="actionbar">
+          <button type="button" class="btn-primary">Rapora Geç</button>
+          <button type="button" class="btn-link">Tartışmaya dön, fikir ekle</button>
+        </footer>
+      </div>
+
+      <!-- BOŞ -->
+      <div id="v-empty" class="view">
+        <main class="scroll">
+          <section class="intro">
+            <h2 class="reading-title">İskeletin henüz boş</h2>
+            <p>Tartışmada bir cümle yazdığında fikrin burada, akademik adıyla görünür.</p>
+          </section>
+          <section aria-labelledby="obs-l2">
+            <h3 class="section-label" id="obs-l2">Ne gözlendi? · Vakadan</h3>
+            <p class="case-text">Elif konuşma etkinliklerinde sessiz kalıyor. Öğretmen “He go” hatasını herkesin önünde düzelttikten sonra hiç söz almadı.</p>
+          </section>
+          <section aria-labelledby="why-l2">
+            <h3 class="section-label" id="why-l2">Neden oluyor?</h3>
+            <div class="slot">
+              <p class="slot-q">Sence Elif'i susturan ne olmuş olabilir?</p>
+              <p>Kendi deneyiminden yola çıkabilirsin. Terim bilmene gerek yok.</p>
+            </div>
+          </section>
+        </main>
+        <footer class="actionbar">
+          <button type="button" class="btn-primary">Tartışmaya Dön</button>
+        </footer>
+      </div>
+
+      <!-- YÜKLENİYOR -->
+      <div id="v-loading" class="view" aria-busy="true">
+        <main class="scroll">
+          <section class="intro">
+            <h2 class="reading-title">Fikirlerinin akademik adları var</h2>
+            <p role="status">Fikirlerin iskelete yerleştiriliyor.</p>
+          </section>
+          <section aria-hidden="true">
+            <div class="skel skel-line w-30"></div>
+            <div class="pair"><div class="skel skel-line w-30"></div><div class="skel skel-quote w-85"></div><div class="skel skel-rule"></div><div class="skel skel-line w-50"></div><div class="skel skel-line w-100"></div></div>
+            <div class="pair"><div class="skel skel-line w-30"></div><div class="skel skel-quote w-70"></div><div class="skel skel-rule"></div><div class="skel skel-line w-50"></div><div class="skel skel-line w-100"></div></div>
+          </section>
+        </main>
+      </div>
+
+      <!-- HATA -->
+      <div id="v-error" class="view">
+        <main class="scroll">
+          <section class="error-box" role="alert">
+            <h2 class="error-title">İskelet hazırlanamadı</h2>
+            <p>Bağlantı koptu. İnternetini kontrol edip tekrar dene; fikirlerin kayıtlı.</p>
+          </section>
+        </main>
+        <footer class="actionbar">
+          <button type="button" class="btn-primary">Tekrar Dene</button>
+        </footer>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    root.setAttribute('data-theme', 'light');
+    document.querySelectorAll('[data-theme-set]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        root.setAttribute('data-theme', b.dataset.themeSet);
+        document.querySelectorAll('[data-theme-set]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      });
+    });
+    document.querySelectorAll('[data-view]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('is-visible', v.id === b.dataset.view); });
+        document.querySelectorAll('[data-view]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      });
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CaseELT · İskelet ekranı · Dipnot yönü</title>
+<style>
+/* =====================================================================
+   CaseELT · tokens.css
+   Rol bazlı tasarım token'ları. Marka rengi: #6C398B (HSL 277° 42% 38%)
+   Bileşenler yalnızca rol token'larını kullanır; sabit hex yazılmaz.
+   Kontrast (WCAG 2.x): her metin/zemin çifti ≥ 4,5:1, arayüz kenarları ≥ 3:1.
+   ===================================================================== */
+
+/* ---------- Açık tema (varsayılan) ---------- */
+:root,
+[data-theme="light"] {
+  /* Marka rolleri */
+  --color-primary: #6C398B;          /* buton zemini, vurgu metni   · beyaz/primary 8,09 · primary/surface 8,09 */
+  --color-primary-active: #532C6B;   /* basılı buton                · on-primary üzerinde 10,82 */
+  --color-on-primary: #FFFFFF;       /* primary üstündeki metin */
+  --color-primary-soft: #F0EBF3;     /* etiket, ilerleme izi, vurgulu alan · primary/soft 6,89 · text/soft 15,09 */
+
+  /* Metin rolleri */
+  --color-text: #18181B;             /* text/surface 17,72 · text/bg 16,12 */
+  --color-text-muted: #52525B;       /* muted/surface 7,73 · muted/bg 7,03 · muted/soft 6,58 */
+
+  /* Zemin rolleri */
+  --color-bg: #F4F4F5;
+  --color-surface: #FFFFFF;
+
+  /* Kenar rolleri */
+  --color-border: #E4E4E7;           /* yalnızca süs amaçlı ayırıcılar */
+  --color-border-strong: #71717A;    /* giriş alanı ve ikincil buton kenarı · surface üzerinde 4,83 (≥ 3:1) */
+
+  /* Durum ve odak */
+  --color-error: #B91C1C;            /* error/surface 6,47 · error/bg 5,89 */
+  --color-focus: var(--color-primary);
+}
+
+/* ---------- Koyu tema ---------- */
+/* Marka tonu korunur (277°), açıklık %70'e çıkarılır: #6C398B koyu zeminde 1,84:1 verir. */
+[data-theme="dark"] {
+  --color-primary: #BA92D3;          /* primary/surface 5,77 · primary/bg 6,87 */
+  --color-primary-active: #CDB0E0;   /* on-primary üzerinde 9,18 */
+  --color-on-primary: #18181B;       /* koyu metin · on-primary/primary 6,87 */
+  --color-primary-soft: #31223D;     /* primary/soft 5,71 · text/soft 14,10 */
+
+  --color-text: #FAFAFA;             /* text/surface 14,27 · text/bg 16,97 */
+  --color-text-muted: #A1A1AA;       /* muted/surface 5,81 · muted/bg 6,91 · muted/soft 5,74 */
+
+  --color-bg: #18181B;
+  --color-surface: #27272A;
+
+  --color-border: #3F3F46;
+  --color-border-strong: #8B8B94;    /* surface üzerinde 4,41 (≥ 3:1) */
+
+  --color-error: #F87171;            /* error/surface 5,38 · error/bg 6,40 */
+  --color-focus: var(--color-primary);
+}
+
+/* İşletim sistemi koyu tema isterse, sayfa açıkça açık temaya zorlanmadıkça koyu tema */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-primary: #BA92D3;
+    --color-primary-active: #CDB0E0;
+    --color-on-primary: #18181B;
+    --color-primary-soft: #31223D;
+    --color-text: #FAFAFA;
+    --color-text-muted: #A1A1AA;
+    --color-bg: #18181B;
+    --color-surface: #27272A;
+    --color-border: #3F3F46;
+    --color-border-strong: #8B8B94;
+    --color-error: #F87171;
+  }
+}
+
+/* ---------- Ölçekler (temadan bağımsız) ---------- */
+:root {
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  --radius-xs: 2px;                  /* dipnot yönü: neredeyse düz köşe */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-full: 999px;
+
+  --font-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  /* Okuma yazı tipi: vaka başlıkları ve öğrencinin kendi cümleleri için (cihazdaki serif) */
+  --font-reading: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Noto Serif", "DejaVu Serif", serif;
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 20px;
+  --font-size-xl: 24px;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --line-height-tight: 1.25;
+  --line-height-body: 1.5;
+
+  --border-width: 1px;
+  --focus-width: 2px;
+  --device-width: 390px;
+  --device-height: 844px;
+  --bar-height: 8px;
+  --step-marker: 24px;
+  --skel-line: 12px;
+  --skel-title: 20px;
+  --skel-button: 52px;
+  --duration-pulse: 1.5s;
+}
+
+
+/* =====================================================================
+   Dipnot yönü
+   Ekran bir akademik metin sayfası gibi kurulur:
+   numaralı bölümler, kenar boşluğuna asılı bölüm numaraları,
+   öğrencinin cümlelerinde dipnot işaretleri, sayfa sonunda Notlar.
+   Mor yalnızca etkileşimde: dipnot bağlantıları ve ana eylem.
+   ===================================================================== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-base); line-height: var(--line-height-body); background-color: var(--color-bg); color: var(--color-text); padding: var(--space-lg) var(--space-md); }
+button, a { font-family: inherit; }
+:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-width); }
+
+/* Prototip seçicileri (ürünün parçası değil) */
+.controls { width: var(--device-width); margin: 0 auto var(--space-md); display: flex; flex-direction: column; gap: var(--space-sm); }
+.proto { display: flex; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-sm); overflow: hidden; background-color: var(--color-surface); }
+.proto button { flex: 1; background: none; border: none; border-right: var(--border-width) solid var(--color-border); padding: var(--space-sm); font-size: var(--font-size-xs); color: var(--color-text-muted); cursor: pointer; }
+.proto button:last-child { border-right: none; }
+.proto button[aria-pressed="true"] { color: var(--color-text); font-weight: var(--font-weight-semibold); background-color: var(--color-bg); }
+
+/* Sayfa */
+.device { width: var(--device-width); height: var(--device-height); margin: 0 auto; background-color: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; display: flex; flex-direction: column; }
+.view { display: none; flex: 1; overflow-y: auto; scroll-behavior: smooth; }
+.view.is-visible { display: block; }
+@media (prefers-reduced-motion: reduce) { .view { scroll-behavior: auto; } }
+
+/* Sayfa başlığı: dergi sayfasının üst satırı gibi */
+.runhead { display: flex; justify-content: space-between; align-items: baseline; padding: var(--space-lg) var(--space-md) var(--space-sm); border-bottom: var(--border-width) solid var(--color-text); font-size: var(--font-size-xs); color: var(--color-text-muted); }
+.runhead b { color: var(--color-text); font-weight: var(--font-weight-semibold); }
+.page { padding: var(--space-lg) var(--space-md) var(--space-xl) var(--space-xl); }
+
+/* Başlık */
+.title { font-family: var(--font-reading); font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); }
+.standfirst { font-size: var(--font-size-sm); color: var(--color-text-muted); margin-top: var(--space-sm); }
+
+/* Numaralı bölümler: numara sol kenar boşluğuna asılır */
+.sec { position: relative; margin-top: var(--space-xl); }
+.sec-num { position: absolute; left: calc(-1 * var(--space-lg)); top: 0; font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.sec-title { font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--color-text); }
+.sec-body { margin-top: var(--space-sm); }
+.case-text { font-size: var(--font-size-sm); color: var(--color-text); }
+.source-note { font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: var(--space-xs); }
+
+/* Öğrencinin cümleleri */
+.sentences { list-style: none; }
+.sentences li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); padding: var(--space-xs) 0; }
+.s-text { font-family: var(--font-reading); font-size: var(--font-size-lg); line-height: var(--line-height-tight); color: var(--color-text); }
+.fn { position: relative; font-family: var(--font-base); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-primary); text-decoration: none; vertical-align: super; line-height: 0; }
+.fn::after { content: ""; position: absolute; inset: calc(-1 * var(--space-sm)) calc(-1 * var(--space-sm)); }   /* dokunma alanını büyütür */
+.s-delete { display: none; background: none; border: none; padding: var(--space-xs); font-size: var(--font-size-xs); color: var(--color-error); text-decoration: underline; cursor: pointer; flex-shrink: 0; }
+.editing .s-delete { display: inline; }
+.aside { font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: var(--space-sm); }
+.text-btn { background: none; border: none; padding: 0; font-size: var(--font-size-sm); color: var(--color-text); text-decoration: underline; text-underline-offset: var(--space-xs); cursor: pointer; margin-top: var(--space-sm); }
+
+/* Öğrencinin dolduracağı bölüm */
+.prompt { font-family: var(--font-reading); font-style: italic; font-size: var(--font-size-lg); line-height: var(--line-height-tight); color: var(--color-text); }
+
+/* Eylem */
+.act { margin-top: var(--space-xl); }
+.btn-primary { display: block; width: 100%; text-align: left; background-color: var(--color-primary); color: var(--color-on-primary); border: none; border-radius: var(--radius-xs); font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); padding: var(--space-md); cursor: pointer; }
+.btn-primary:active { background-color: var(--color-primary-active); }
+
+/* Notlar: dipnot ayırıcısı ile başlar */
+.notes { margin-top: var(--space-xl); }
+.notes-rule { width: 33%; border-top: var(--border-width) solid var(--color-text-muted); }
+.notes-title { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-text); margin-top: var(--space-sm); }
+.notes ol { list-style: none; margin-top: var(--space-xs); }
+.notes li { position: relative; font-size: var(--font-size-sm); color: var(--color-text-muted); padding: var(--space-sm) 0; }
+.notes li + li { border-top: var(--border-width) solid var(--color-border); }
+.note-num { position: absolute; left: calc(-1 * var(--space-lg)); top: var(--space-sm); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-primary); text-decoration: none; padding: 0 var(--space-xs); }
+.note-term { color: var(--color-text); font-weight: var(--font-weight-semibold); }
+.note-en { font-style: italic; }
+.note-q { display: block; color: var(--color-text); font-weight: var(--font-weight-medium); margin-top: var(--space-xs); }
+.note-flag { font-style: italic; color: var(--color-text); }
+.note-ref { display: block; font-size: var(--font-size-xs); margin-top: var(--space-xs); }
+
+/* Yükleniyor ve hata */
+.skel { background-color: var(--color-border); border-radius: var(--radius-xs); animation: pulse var(--duration-pulse) infinite; }
+.skel-line { height: var(--skel-line); margin-top: var(--space-sm); }
+.skel-big { height: var(--font-size-lg); margin-top: var(--space-sm); }
+.w-30 { width: 30%; } .w-50 { width: 50%; } .w-70 { width: 70%; } .w-85 { width: 85%; } .w-100 { width: 100%; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+.error-title { font-family: var(--font-reading); font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); color: var(--color-error); }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <div class="proto" role="group" aria-label="Tema">
+    <button type="button" data-theme-set="light" aria-pressed="true">Açık tema</button>
+    <button type="button" data-theme-set="dark" aria-pressed="false">Koyu tema</button>
+  </div>
+  <div class="proto" role="group" aria-label="Ekran hâli">
+    <button type="button" data-view="v-filled" aria-pressed="true">Dolu</button>
+    <button type="button" data-view="v-empty" aria-pressed="false">Boş</button>
+    <button type="button" data-view="v-loading" aria-pressed="false">Yükleniyor</button>
+    <button type="button" data-view="v-error" aria-pressed="false">Hata</button>
+  </div>
+</div>
+
+<div class="device">
+  <header class="runhead">
+    <span><b>Vaka 02</b> &nbsp;İskelet</span>
+    <span>3 / 4</span>
+  </header>
+
+  <!-- ============================ DOLU ============================ -->
+  <main id="v-filled" class="view is-visible">
+    <article class="page">
+      <h1 class="title">Elif neden hiç konuşmuyor?</h1>
+      <p class="standfirst">Tartışmada yazdığın cümleler aşağıda, yazdığın gibi duruyor. Numaralı olanların akademik adları sayfanın sonunda.</p>
+
+      <section class="sec" aria-labelledby="s1">
+        <span class="sec-num" aria-hidden="true">1</span>
+        <h2 class="sec-title" id="s1">Gözlem</h2>
+        <div class="sec-body">
+          <p class="case-text">Elif konuşma etkinliklerinde sessiz kalıyor. Öğretmen “He go” hatasını herkesin önünde düzelttikten sonra hiç söz almadı.</p>
+          <p class="source-note">Vaka metninden.</p>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="s2" id="sec-causes">
+        <span class="sec-num" aria-hidden="true">2</span>
+        <h2 class="sec-title" id="s2">Olası nedenler</h2>
+        <div class="sec-body">
+          <ul class="sentences" id="sentences">
+            <li data-note="anxiety"><span class="s-text">Hata yapmaktan korkuyor.<a class="fn" href="#n-anxiety" id="r-anxiety">1</a></span><button type="button" class="s-delete">Sil</button></li>
+            <li data-note="affective"><span class="s-text">Arkadaşları güldü, artık konuşmak istemiyor.<a class="fn" href="#n-affective" id="r-affective">2</a></span><button type="button" class="s-delete">Sil</button></li>
+            <li data-note="feedback"><span class="s-text">Öğretmen herkesin önünde düzeltti.<a class="fn" href="#n-feedback" id="r-feedback">3</a></span><button type="button" class="s-delete">Sil</button></li>
+            <li data-note="l1"><span class="s-text">Bu hata Türkçeden geliyor.<a class="fn" href="#n-l1" id="r-l1">4</a></span><button type="button" class="s-delete">Sil</button></li>
+            <li><span class="s-text">Sınıf çok kalabalık, herkesin önünde konuşmak zor.</span><button type="button" class="s-delete">Sil</button></li>
+          </ul>
+          <p class="aside">Numarası olmayan cümle için bir kavram önerimiz yok. Raporda kendi cümlenle kalır.</p>
+          <button type="button" class="text-btn" id="edit-toggle" aria-pressed="false">Cümleleri düzenle</button>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="s3">
+        <span class="sec-num" aria-hidden="true">3</span>
+        <h2 class="sec-title" id="s3">Öğretmen ne yapabilir?</h2>
+        <div class="sec-body">
+          <p class="prompt">Elif'i hem yeniden konuşturmak hem de hatasını düzeltmek için ne yapılabilir?</p>
+          <p class="aside">Bu bölümü raporu yazarken sen yazacaksın. Düzeltici geri bildirim notu buraya bir başlangıç verebilir.</p>
+        </div>
+      </section>
+
+      <div class="act">
+        <button type="button" class="btn-primary">Rapora geç</button>
+        <button type="button" class="text-btn">Tartışmaya dön, cümle ekle</button>
+      </div>
+
+      <aside class="notes" aria-labelledby="notes-title">
+        <div class="notes-rule" aria-hidden="true"></div>
+        <h2 class="notes-title" id="notes-title">Notlar</h2>
+        <ol id="notes">
+          <li id="n-anxiety"><a class="note-num" href="#r-anxiety" aria-label="Not 1, cümleye dön">1</a><span class="note-term">Yabancı dil kaygısı</span> (<span class="note-en">foreign language anxiety</span>). Yabancı dilde konuşurken yaşanan özel bir kaygı türü; hata yapma ve değerlendirilme korkusunu içerir.<span class="note-ref">Horwitz, Horwitz ve Cope (1986)</span></li>
+          <li id="n-affective"><a class="note-num" href="#r-affective" aria-label="Not 2, cümleye dön">2</a><span class="note-term">Duyuşsal filtre</span> (<span class="note-en">affective filter</span>). Kaygı ve utanç arttıkça öğrencinin dili kullanma ve öğrenme isteği azalır.<span class="note-ref">Krashen (1982)</span></li>
+          <li id="n-feedback"><a class="note-num" href="#r-feedback" aria-label="Not 3, cümleye dön">3</a><span class="note-term">Düzeltici geri bildirim</span> (<span class="note-en">corrective feedback</span>). Öğretmenin hataya verdiği tepki. Hatayı doğrudan söylemek açık düzeltmedir; doğru biçimi akış içinde tekrar etmek (recast) başka bir türdür.<span class="note-ref">Lyster ve Ranta (1997)</span></li>
+          <li id="n-l1"><a class="note-num" href="#r-l1" aria-label="Not 4, cümleye dön">4</a><span class="note-term">Anadil aktarımı</span> (<span class="note-en">L1 transfer</span>), <span class="note-flag">sorgulanacak</span>. <span class="note-q">Bu hatayı farklı anadillerden öğrenciler de yapıyor. Bu bilgi açıklamanı nasıl değiştirir?</span><span class="note-ref">Odlin (1989)</span></li>
+        </ol>
+      </aside>
+    </article>
+  </main>
+
+  <!-- ============================ BOŞ ============================ -->
+  <main id="v-empty" class="view">
+    <article class="page">
+      <h1 class="title">Elif neden hiç konuşmuyor?</h1>
+      <p class="standfirst">Tartışmada yazdığın cümleler burada, yazdığın gibi durur. Henüz bir cümle yazmadın.</p>
+      <section class="sec" aria-labelledby="e1">
+        <span class="sec-num" aria-hidden="true">1</span>
+        <h2 class="sec-title" id="e1">Gözlem</h2>
+        <div class="sec-body">
+          <p class="case-text">Elif konuşma etkinliklerinde sessiz kalıyor. Öğretmen “He go” hatasını herkesin önünde düzelttikten sonra hiç söz almadı.</p>
+          <p class="source-note">Vaka metninden.</p>
+        </div>
+      </section>
+      <section class="sec" aria-labelledby="e2">
+        <span class="sec-num" aria-hidden="true">2</span>
+        <h2 class="sec-title" id="e2">Olası nedenler</h2>
+        <div class="sec-body">
+          <p class="prompt">Sence Elif'i susturan ne olmuş olabilir?</p>
+          <p class="aside">Kendi deneyiminden yola çıkabilirsin. Terim bilmene gerek yok.</p>
+        </div>
+      </section>
+      <div class="act">
+        <button type="button" class="btn-primary">Tartışmaya dön</button>
+      </div>
+    </article>
+  </main>
+
+  <!-- ============================ YÜKLENİYOR ============================ -->
+  <main id="v-loading" class="view" aria-busy="true">
+    <article class="page">
+      <h1 class="title">Elif neden hiç konuşmuyor?</h1>
+      <p class="standfirst" role="status">Cümlelerin için notlar hazırlanıyor.</p>
+      <section class="sec" aria-hidden="true">
+        <span class="sec-num">2</span>
+        <div class="skel skel-line w-30" style="margin-top: 0;"></div>
+        <div class="skel skel-big w-70"></div>
+        <div class="skel skel-big w-85"></div>
+        <div class="skel skel-big w-50"></div>
+      </section>
+      <aside class="notes" aria-hidden="true">
+        <div class="notes-rule"></div>
+        <div class="skel skel-line w-30"></div>
+        <div class="skel skel-line w-100"></div>
+        <div class="skel skel-line w-85"></div>
+      </aside>
+    </article>
+  </main>
+
+  <!-- ============================ HATA ============================ -->
+  <main id="v-error" class="view">
+    <article class="page" role="alert">
+      <h1 class="error-title">Notlar hazırlanamadı</h1>
+      <p class="standfirst">Bağlantı koptu. İnternetini kontrol edip tekrar dene; cümlelerin kayıtlı.</p>
+      <div class="act">
+        <button type="button" class="btn-primary">Tekrar dene</button>
+      </div>
+    </article>
+  </main>
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    root.setAttribute('data-theme', 'light');
+    document.querySelectorAll('[data-theme-set]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        root.setAttribute('data-theme', b.dataset.themeSet);
+        document.querySelectorAll('[data-theme-set]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      });
+    });
+    document.querySelectorAll('[data-view]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('is-visible', v.id === b.dataset.view); });
+        document.querySelectorAll('[data-view]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      });
+    });
+
+    // Cümleleri düzenle: silme seçenekleri yalnızca düzenleme modunda görünür
+    var section = document.getElementById('sec-causes');
+    var toggle = document.getElementById('edit-toggle');
+    toggle.addEventListener('click', function () {
+      var on = section.classList.toggle('editing');
+      toggle.setAttribute('aria-pressed', String(on));
+      toggle.textContent = on ? 'Düzenlemeyi bitir' : 'Cümleleri düzenle';
+    });
+
+    // Bir cümle silinince notu da kalkar, numaralar yeniden sıralanır
+    function renumber() {
+      var notes = document.getElementById('notes');
+      var n = 0;
+      document.querySelectorAll('#sentences li[data-note]').forEach(function (li) {
+        n++;
+        var key = li.dataset.note;
+        li.querySelector('.fn').textContent = n;
+        var note = document.getElementById('n-' + key);
+        var num = note.querySelector('.note-num');
+        num.textContent = n;
+        num.setAttribute('aria-label', 'Not ' + n + ', cümleye dön');
+        notes.appendChild(note);
+      });
+    }
+    document.querySelectorAll('.s-delete').forEach(function (btn) {
+      var li = btn.closest('li');
+      btn.setAttribute('aria-label', '"' + li.querySelector('.s-text').firstChild.textContent.trim() + '" cümlesini sil');
+      btn.addEventListener('click', function () {
+        if (li.dataset.note) document.getElementById('n-' + li.dataset.note).remove();
+        li.remove();
+        renumber();
+      });
+    });
+  })();
+</script>
+</body>
+</html>

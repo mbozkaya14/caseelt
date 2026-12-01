@@ -1,0 +1,27 @@
+# CaseELT: prototip sayfası + yapay zekâ ara sunucusu, tek adreste
+name = "caseelt"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./public/"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+# IP başına dakikada en fazla 20 yapay zekâ isteği (bir öğrencinin normal kullanımına yeter)
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 20
+  period = 60
+
+[vars]
+# Model adı. OpenRouter'daki ücretsiz modeller sayfasından seçip buraya yaz.
+# "openrouter/free" her istekte ücretsiz modellerden birini rastgele seçer: başlamak için kolay,
+# ama cevapların tutarlılığı için tek bir modele sabitlemen daha iyi olur.
+# Virgülle en fazla üç model yazarsan biri yanıt vermediğinde sıradakine geçilir.
+MODEL = "openrouter/free"
+# İstersen mesaj türünü anlamak gibi hızlı işler için ayrı, daha küçük bir model:
+# MODEL_QUICK = ""

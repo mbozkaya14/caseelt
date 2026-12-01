@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CaseELT · Ana ekran wireframe</title>
+<style>
+  /* Wireframe token'ları — yalnızca gri tonlar */
+  :root {
+    --gray-0: #FFFFFF;
+    --gray-50: #FAFAFA;
+    --gray-100: #F4F4F5;
+    --gray-200: #E4E4E7;
+    --gray-300: #D4D4D8;
+    --gray-500: #71717A;
+    --gray-600: #52525B;
+    --gray-700: #3F3F46;
+    --gray-900: #18181B;
+
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+
+    --font-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-size-xs: 12px;
+    --font-size-sm: 14px;
+    --font-size-md: 16px;
+    --font-size-lg: 20px;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --line-height-body: 1.5;
+
+    --device-width: 390px;
+    --device-min-height: 844px;
+    --border-width: 1px;
+    --bar-height: 8px;
+    --skel-line: 12px;
+    --skel-title: 20px;
+    --skel-button: 52px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-base);
+    background-color: var(--gray-200);
+    color: var(--gray-900);
+    line-height: var(--line-height-body);
+    padding: var(--space-xl);
+  }
+
+  /* Sayfa başlığı */
+  .doc-head { max-width: calc(var(--device-width) * 4 + var(--space-xl) * 3); margin: 0 auto var(--space-xl); }
+  .doc-head h1 { font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); }
+  .doc-head p { font-size: var(--font-size-sm); color: var(--gray-600); margin-top: var(--space-xs); }
+
+  /* 4 hâl yan yana */
+  .states {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-xl);
+  }
+  .state { width: var(--device-width); }
+  .state-label {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--gray-700);
+    margin-bottom: var(--space-sm);
+  }
+
+  /* Telefon çerçevesi */
+  .device {
+    width: var(--device-width);
+    min-height: var(--device-min-height);
+    background-color: var(--gray-100);
+    border: var(--border-width) solid var(--gray-300);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .body { padding: var(--space-md); display: flex; flex-direction: column; gap: var(--space-md); }
+
+  /* "Bu alan hangi soruyu cevaplıyor?" notu */
+  .note {
+    border: var(--border-width) dashed var(--gray-500);
+    background-color: var(--gray-50);
+    border-radius: var(--radius-sm);
+    padding: var(--space-xs) var(--space-sm);
+    margin-bottom: var(--space-sm);
+  }
+  .note-label { font-size: var(--font-size-xs); color: var(--gray-600); }
+  .note-q { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--gray-900); }
+
+  /* Üst bar */
+  .topbar {
+    background-color: var(--gray-0);
+    border-bottom: var(--border-width) solid var(--gray-300);
+    padding: var(--space-md);
+  }
+  .topbar .note { margin-bottom: var(--space-sm); }
+  .wordmark { font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); }
+
+  /* Ortak öğeler */
+  h2 { font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); }
+  p { font-size: var(--font-size-sm); color: var(--gray-600); }
+  .card {
+    background-color: var(--gray-0);
+    border: var(--border-width) solid var(--gray-300);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+  }
+  .eyebrow { font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); color: var(--gray-600); }
+  .tag {
+    display: inline-block;
+    font-size: var(--font-size-xs);
+    color: var(--gray-700);
+    background-color: var(--gray-100);
+    border: var(--border-width) solid var(--gray-300);
+    border-radius: var(--radius-sm);
+    padding: 0 var(--space-sm);
+    margin: var(--space-sm) 0 var(--space-xs);
+  }
+  .meta { font-size: var(--font-size-xs); margin-top: var(--space-sm); }
+  .btn {
+    display: block;
+    width: 100%;
+    text-align: center;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    margin-top: var(--space-md);
+  }
+  .btn-primary { background-color: var(--gray-700); color: var(--gray-0); }
+  .btn-secondary {
+    background-color: var(--gray-0);
+    color: var(--gray-900);
+    border: var(--border-width) solid var(--gray-500);
+    font-size: var(--font-size-sm);
+    padding: var(--space-sm);
+  }
+
+  /* İlerleme çubuğu */
+  .bar {
+    height: var(--bar-height);
+    background-color: var(--gray-200);
+    border-radius: var(--radius-sm);
+    margin-top: var(--space-sm);
+    overflow: hidden;
+  }
+  .bar span { display: block; width: 50%; height: 100%; background-color: var(--gray-600); }
+
+  /* Vaka listesi */
+  .list { list-style: none; }
+  .list li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding: var(--space-sm) 0;
+    border-top: var(--border-width) solid var(--gray-200);
+    font-size: var(--font-size-sm);
+  }
+  .list li:first-child { border-top: none; padding-top: 0; }
+  .list .title { color: var(--gray-900); }
+  .list .title b { font-weight: var(--font-weight-semibold); display: block; font-size: var(--font-size-xs); color: var(--gray-600); }
+  .list .status { color: var(--gray-600); white-space: nowrap; font-size: var(--font-size-xs); }
+
+  /* Nasıl çalışır */
+  .steps { list-style: none; counter-reset: s; margin-top: var(--space-sm); }
+  .steps li {
+    counter-increment: s;
+    display: flex;
+    gap: var(--space-sm);
+    font-size: var(--font-size-sm);
+    color: var(--gray-900);
+    padding: var(--space-xs) 0;
+  }
+  .steps li::before {
+    content: counter(s);
+    flex-shrink: 0;
+    width: var(--space-lg);
+    height: var(--space-lg);
+    border: var(--border-width) solid var(--gray-500);
+    border-radius: 50%;
+    font-size: var(--font-size-xs);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gray-700);
+  }
+
+  /* İskelet */
+  .skel { background-color: var(--gray-300); border-radius: var(--radius-sm); }
+  .skel-title { height: var(--skel-title); width: 55%; }
+  .skel-line { height: var(--skel-line); width: 100%; margin-top: var(--space-sm); }
+  .skel-line.short { width: 65%; }
+  .skel-button { height: var(--skel-button); width: 100%; margin-top: var(--space-md); border-radius: var(--radius-md); }
+  .loading-text { font-size: var(--font-size-sm); color: var(--gray-700); }
+
+  /* Hata */
+  .error-card { border-width: 2px; border-color: var(--gray-600); }
+</style>
+</head>
+<body>
+
+<header class="doc-head">
+  <h1>CaseELT · Ana ekran (Vakalar) · Wireframe</h1>
+  <p>Happy Path'in 1. adımı: öğrenci Vakalar ekranından bir vaka başlatır. Aynı ekranın dört hâli yan yana. Kesikli kutular tasarım notudur, ekranın parçası değildir.</p>
+</header>
+
+<div class="states">
+
+  <!-- 1. DOLU -->
+  <section class="state" aria-label="Dolu hâl">
+    <p class="state-label">1 · Dolu (Vaka #01 tamamlanmış)</p>
+    <div class="device">
+      <div class="topbar">
+        <div class="note"><p class="note-label">Bu alan hangi soruyu cevaplıyor?</p><p class="note-q">"Hangi uygulamadayım?"</p></div>
+        <span class="wordmark">CaseELT</span>
+      </div>
+      <div class="body">
+        <div>
+          <div class="note"><p class="note-label">Bu alan hangi soruyu cevaplıyor?</p><p class="note-q">"Ne kadar ilerledim?"</p></div>
+          <h2>Vakaların</h2>
+          <p>2 vakadan 1'ini tamamladın.</p>
+          <div class="bar" aria-hidden="true"><span></span></div>
+        </div>
+
+        <div>
+          <div class="note"><p class="note-label">Bu alan hangi soruyu cevaplıyor?</p><p class="note-q">"Şimdi ne yapmalıyım?"</p></div>
+          <div class="card">
+            <p class="eyebrow">Sıradaki vaka</p>
+            <span class="tag">Vaka #02</span>
+            <h2>Elif neden hiç konuşmuyor?</h2>
+            <p>Derste konuşmaktan çekinen bir öğrencinin sessizliğinin nedenlerini araştır.</p>
+            <p class="meta">4 adım: senaryo, tartışma, iskelet, rapor</p>
+            <span class="btn btn-primary">Vaka #02'yi Başlat</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="note"><p class="note-label">Bu alan hangi soruyu cevaplıyor?</p><p class="note-q">"Hangi vakalar var, hangisi açık?"</p></div>
+          <div class="card">
+            <ul class="list">
+              <li><span class="title"><b>Vaka #01</b>"th" sesi neden "d" oluyor?</span><span class="status">Tamamlandı</span></li>
+              <li><span class="title"><b>Vaka #02</b>Elif neden hiç konuşmuyor?</span><span class="status">Açık</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div>
+          <div class="note"><p class="note-label">Bu alan hangi soruyu cevaplıyor?</p><p class="note-q">"Şimdiye kadar ne öğrendim?"</p></div>
+          <p>Vaka #01'de yazdığın cümleleri gelişim ekranında görebilirsin.</p>
+          <span class="btn btn-secondary">Gelişimini gör</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. EMPTY STATE -->
+  <section class="state" aria-label="Empty State">
+    <p class="state-label">2 · Empty State (ilk giriş, hiç vaka başlanmamış)</p>
+    <div class="device">
+      <div class="topbar">
+        <div class="note"><p class="note-label">Bu alan hangi soruyu cevaplıyor?</p><p class="note-q">"Hangi uygulamadayım?"</p></div>
+        <span class="wordmark">CaseELT</span>
+      </div>
+      <div class="body">
+        <div>
+          <div class="note"><p class="note-label">Bu alan hangi soruyu cevaplıyor?</p><p class="note-q">"Bu uygulama bana ne sağlayacak?"</p></div>
+          <h2>Hoş geldin</h2>
+          <p>CaseELT'te gerçek sınıf vakalarını kendi deneyiminden yola çıkarak çözersin. Terim bilmene gerek yok.</p>
+        </div>
+
+        <div>
+          <div class="note"><p class="note-label">Bu alan hangi soruyu cevaplıyor?</p><p class="note-q">"Bir vaka nasıl ilerliyor?"</p></div>
+          <div class="card">
+            <h2>Bir vaka dört adımda ilerler</h2>
+            <ol class="steps">
+              <li>Vakayı oku</li>
+              <li>Kendi cümlelerinle tartış</li>
+              <li>Fikirlerinin akademik adlarını gör</li>
+              <li>Raporunu yaz, geri bildirim al</li>
+            </ol>
+          </div>
+        </div>
+
+        <div>
+          <div class="note"><p class="note-label">Bu alan hangi soruyu cevaplıyor?</p><p class="note-q">"Nereden başlamalıyım?"</p></div>
+          <div class="card">
+            <p class="eyebrow">İlk vakan</p>
+            <span class="tag">Vaka #01</span>
+            <h2>"th" sesi neden "d" oluyor?</h2>
+            <p>Sınıfta "this" yerine "dis" diyen bir öğrencinin hatasının nedenini araştır.</p>
+            <span class="btn btn-primary">İlk Vakayı Başlat</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. LOADING -->
+  <section class="state" aria-label="Loading">
+    <p class="state-label">3 · Loading (vakalar yükleniyor)</p>
+    <div class="device">
+      <div class="topbar">
+        <div class="note"><p class="note-label">Bu alan hangi soruyu cevaplıyor?</p><p class="note-q">"Hangi uygulamadayım?"</p></div>
+        <span class="wordmark">CaseELT</span>
+      </div>
+      <div class="body">
+        <div>
+          <div class="note"><p class="note-label">Bu alan hangi soruyu cevaplıyor?</p><p class="note-q">"Bir şey oluyor mu, beklemeli miyim?"</p></div>
+          <p class="loading-text">Vakaların yükleniyor…</p>
+          <div class="skel skel-line short" aria-hidden="true"></div>
+          <div class="skel skel-line" aria-hidden="true" style="height: var(--bar-height);"></div>
+        </div>
+
+        <div>
+          <div class="note"><p class="note-label">Bu alan hangi soruyu cevaplıyor?</p><p class="note-q">"Ekranın düzeni nasıl olacak?"</p></div>
+          <div class="card" aria-hidden="true">
+            <div class="skel skel-line short" style="width: 30%; margin-top: 0;"></div>
+            <div class="skel skel-title" style="margin-top: var(--space-md);"></div>
+            <div class="skel skel-line"></div>
+            <div class="skel skel-line short"></div>
+            <div class="skel skel-button"></div>
+          </div>
+          <div class="card" aria-hidden="true" style="margin-top: var(--space-md);">
+            <div class="skel skel-line" style="margin-top: 0;"></div>
+            <div class="skel skel-line short"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. ERROR -->
+  <section class="state" aria-label="Error">
+    <p class="state-label">4 · Error (vakalar yüklenemedi)</p>
+    <div class="device">
+      <div class="topbar">
+        <div class="note"><p class="note-label">Bu alan hangi soruyu cevaplıyor?</p><p class="note-q">"Hangi uygulamadayım?"</p></div>
+        <span class="wordmark">CaseELT</span>
+      </div>
+      <div class="body">
+        <div>
+          <div class="note"><p class="note-label">Bu alan hangi soruyu cevaplıyor?</p><p class="note-q">"Ne oldu, emeğim kayboldu mu?"</p></div>
+          <div class="card error-card">
+            <h2>Vakaların yüklenemedi</h2>
+            <p>Sunucuya bağlanırken bir sorun oluştu. İnternet bağlantını kontrol edip tekrar dene.</p>
+            <p class="meta">Yazdıkların bu cihazda kayıtlı, kaybolmadı.</p>
+          </div>
+        </div>
+
+        <div>
+          <div class="note"><p class="note-label">Bu alan hangi soruyu cevaplıyor?</p><p class="note-q">"Şimdi ne yapabilirim?"</p></div>
+          <span class="btn btn-primary">Tekrar Dene</span>
+          <p class="meta">Sorun sürerse birkaç dakika sonra yeniden dene.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>
