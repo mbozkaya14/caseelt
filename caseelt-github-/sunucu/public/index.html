@@ -1,0 +1,2700 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CaseELT - MVP Arayüzü</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap">
+<style>
+/* =====================================================================
+   CaseELT · tokens.css
+   Rol bazlı tasarım token'ları. Marka rengi: #6C398B (HSL 277° 42% 38%)
+   Nötrler sıcak: kâğıt zemin, mürekkep siyahı.
+   Bileşenler yalnızca rol token'larını kullanır; sabit hex yazılmaz.
+   Kontrast (WCAG 2.x): her metin/zemin çifti ≥ 4,5:1, arayüz kenarları ≥ 3:1.
+   ===================================================================== */
+
+/* ---------- Açık tema (varsayılan) ---------- */
+:root,
+[data-theme="light"] {
+  /* Marka rolleri */
+  --color-primary: #6C398B;          /* buton zemini, vurgu metni · beyaz/primary 8,09 · primary/surface 7,91 */
+  --color-primary-active: #532C6B;   /* basılı buton · on-primary üzerinde 10,82 */
+  --color-on-primary: #FFFFFF;       /* primary üstündeki metin */
+  --color-primary-soft: #F0E8EC;     /* öğrencinin sesi (balon), etiket · primary/soft 6,73 · text/soft 13,45 */
+  --color-on-primary-muted: #E2D7E8; /* mor blok üstündeki ikincil metin · 5,82 */
+
+  /* Metin rolleri (sıcak) */
+  --color-text: #24201C;             /* mürekkep siyahı · text/surface 15,80 · text/bg 13,90 */
+  --color-text-muted: #675E56;       /* muted/surface 6,20 · muted/bg 5,45 · muted/soft 5,27 */
+
+  /* Zemin rolleri (kâğıt) */
+  --color-bg: #F3EDE4;
+  --color-surface: #FFFCF7;
+
+  /* Kenar rolleri */
+  --color-border: #E5DDD2;           /* yalnızca süs amaçlı ayırıcılar */
+  --color-border-strong: #8A7F74;    /* giriş alanı ve ikincil buton kenarı · surface üzerinde 3,82 (≥ 3:1) */
+
+  /* Durum ve odak */
+  --color-error: #B42318;            /* error/surface 6,42 · error/bg 5,65 */
+  --color-focus: var(--color-primary);
+}
+
+/* ---------- Koyu tema ---------- */
+/* Marka tonu korunur (277°), açıklık %70'e çıkarılır: #6C398B koyu zeminde 1,84:1 verir. */
+[data-theme="dark"] {
+  --color-primary: #BA92D3;          /* primary/surface 5,82 · primary/bg 6,71 */
+  --color-primary-active: #CDB0E0;
+  --color-on-primary: #1D1A17;       /* on-primary/primary 6,71 */
+  --color-primary-soft: #3B3337;     /* primary/soft 4,75 · text/soft 10,90 · muted/soft 4,87 */
+  --color-on-primary-muted: #302A37; /* açık mor blok üstündeki ikincil metin · 5,38 */
+
+  --color-text: #F6F1EA;             /* text/surface 13,36 · text/bg 15,42 */
+  --color-text-muted: #ABA298;       /* muted/surface 5,97 · muted/bg 6,89 */
+
+  --color-bg: #1D1A17;
+  --color-surface: #2A2622;
+
+  --color-border: #433C36;
+  --color-border-strong: #8F867C;    /* surface üzerinde 4,20 (≥ 3:1) */
+
+  --color-error: #F38B7F;            /* error/surface 6,30 · error/bg 7,27 */
+  --color-focus: var(--color-primary);
+}
+
+/* İşletim sistemi koyu tema isterse, sayfa açıkça açık temaya zorlanmadıkça koyu tema */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-primary: #BA92D3;
+    --color-primary-active: #CDB0E0;
+    --color-on-primary: #1D1A17;
+    --color-primary-soft: #3B3337;
+    --color-on-primary-muted: #302A37;
+    --color-text: #F6F1EA;
+    --color-text-muted: #ABA298;
+    --color-bg: #1D1A17;
+    --color-surface: #2A2622;
+    --color-border: #433C36;
+    --color-border-strong: #8F867C;
+    --color-error: #F38B7F;
+  }
+}
+
+/* ---------- Ölçekler (temadan bağımsız) ---------- */
+:root {
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  --radius-xs: 2px;                  /* dipnot yönü: neredeyse düz köşe */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+
+  /* Yazı tipleri: Figtree (arayüz) ve Newsreader (öğrencinin sesi). Yüklenemezse sistem fontları. */
+  --font-base: "Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  /* Okuma yazı tipi: vaka başlıkları ve öğrencinin kendi cümleleri için (cihazdaki serif) */
+  --font-reading: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Noto Serif", "DejaVu Serif", serif;
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 20px;
+  --font-size-xl: 24px;
+  --font-size-display: 64px;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --line-height-tight: 1.25;
+  --line-height-body: 1.5;
+
+  --border-width: 1px;
+  --focus-width: 2px;
+  --device-width: 390px;
+  --form-label-width: 88px;          /* form yönü: etiket sütunu */
+  --device-height: 844px;
+  --bar-height: 8px;
+  --step-marker: 24px;
+  --skel-line: 12px;
+  --skel-title: 20px;
+  --skel-button: 52px;
+  --duration-pulse: 1.5s;
+  --duration-enter: 320ms;           /* balonun belirmesi */
+  --delay-reply: 600ms;              /* CaseELT'in cevabından önceki kısa bekleme */
+}
+
+  /* Eski token adları -> tokens.css rolleri (prototipin mevcut stilleri bozulmadan yeni paleti alsın) */
+  :root {
+    --color-background: var(--color-bg);
+    --color-text-high: var(--color-text);
+    --color-text-medium: var(--color-text-muted);
+    --color-error-text: var(--color-error);
+    --color-error-border: var(--color-error);
+    --color-error-bg: var(--color-surface);
+    --color-backdrop: var(--color-bg);
+    --icon-md: 32px;
+    --icon-lg: 64px;
+    --skel-title-h: 20px;
+    --skel-text-h: 12px;
+    --skel-card-h: 120px;
+  }
+
+  /* Reset & Base */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-base);
+    background-color: var(--color-backdrop);
+    display: flex;
+    justify-content: center;
+    padding: var(--space-xl);
+    min-height: 100vh;
+  }
+
+  /* Mobil Kapsayıcı — 390 x 844 */
+  .mobile-container {
+    width: var(--device-width);
+    height: var(--device-height);
+    background-color: var(--color-background);
+    border-radius: var(--radius-lg);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Gerçek telefonda tam ekran */
+  @media (max-width: 420px) {
+    body { padding: 0; }
+    .mobile-container { width: 100%; height: 100vh; height: 100dvh; border-radius: 0; }
+  }
+
+  /* Klavye odağı */
+  button:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  /* Durum Kontrolleri (yalnızca prototip testi için) */
+  .test-controls {
+    display: flex;
+    background-color: var(--color-surface);
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+  .test-controls { overflow-x: auto; }
+  .test-controls button {
+    flex: 1 0 auto;
+    white-space: nowrap;
+    padding: var(--space-sm) var(--space-md);
+    font-family: inherit;
+    font-size: var(--font-size-xs);
+    background: none;
+    border: none;
+    border-right: var(--border-width) solid var(--color-border);
+    cursor: pointer;
+    color: var(--color-text-medium);
+  }
+  .test-controls button:last-child { border-right: none; }
+  .test-controls button[aria-pressed="true"] {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-primary);
+  }
+
+  /* Uygulama Başlığı */
+  .header {
+    background-color: var(--color-surface);
+    padding: var(--space-lg) var(--space-md) var(--space-md);
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+  .header h1 {
+    font-size: var(--font-size-lg);
+    color: var(--color-text-high);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* Hâllerin Kapsayıcısı */
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .view-state {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    padding: var(--space-md);
+    overflow-y: auto;
+  }
+  .view-state.is-visible { display: flex; }
+
+  /* Tipografi */
+  h2 {
+    font-size: var(--font-size-md);
+    color: var(--color-text-high);
+    margin-bottom: var(--space-xs);
+    font-weight: var(--font-weight-semibold);
+  }
+  p {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-medium);
+    line-height: var(--line-height-body);
+  }
+
+  /* Kart ve Etiket */
+  .card {
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    margin-bottom: var(--space-md);
+  }
+  .tag {
+    display: inline-block;
+    padding: var(--space-xs) var(--space-sm);
+    background-color: var(--color-background);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-medium);
+    margin-bottom: var(--space-sm);
+  }
+
+  /* Adım göstergesi ve deneyim soruları */
+  .step-label {
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    margin-bottom: var(--space-sm);
+  }
+  .prompt-list {
+    list-style: none;
+    margin-top: var(--space-sm);
+  }
+  .prompt-list li {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-high);
+    line-height: var(--line-height-body);
+    padding-left: var(--space-md);
+    position: relative;
+    margin-bottom: var(--space-xs);
+  }
+  .prompt-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: calc(var(--font-size-sm) * var(--line-height-body) / 2 - var(--space-xs) / 2);
+    width: var(--space-xs);
+    height: var(--space-xs);
+    border-radius: 50%;
+    background-color: var(--color-text-medium);
+  }
+  .hint {
+    font-size: var(--font-size-xs);
+    margin-top: var(--space-sm);
+    padding-top: var(--space-sm);
+    border-top: var(--border-width) solid var(--color-border);
+  }
+
+  /* Ana Buton (tek ana eylem) */
+  .btn-primary {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    border: none;
+    padding: var(--space-md);
+    border-radius: var(--radius-md);
+    font-family: inherit;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
+    width: 100%;
+    cursor: pointer;
+    margin-top: auto;
+  }
+  .btn-primary:active { background-color: var(--color-primary-active); }
+
+  /* İkincil buton */
+  .btn-secondary {
+    background-color: var(--color-surface);
+    color: var(--color-text-high);
+    border: var(--border-width) solid var(--color-border);
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-md);
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    width: 100%;
+    cursor: pointer;
+  }
+
+  /* 4. Sohbet (Adım 2) */
+  .view-state.chat-view { padding: 0; overflow: hidden; }
+  .chat-head {
+    background-color: var(--color-surface);
+    padding: var(--space-md) var(--space-md) var(--space-sm);
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+  .case-line {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-high);
+    font-weight: var(--font-weight-medium);
+  }
+  .case-line .tag { margin: 0 var(--space-xs) 0 0; }
+
+  .chat-log {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+  }
+  .msg {
+    max-width: 85%;
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-md);
+  }
+  .msg p { color: var(--color-text-high); }
+  .msg-ai {
+    align-self: flex-start;
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+  }
+  .msg-user {
+    align-self: flex-end;
+    background-color: var(--color-border);
+  }
+  .msg-ai ul {
+    margin-top: var(--space-xs);
+    padding-left: var(--space-md);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-high);
+    line-height: var(--line-height-body);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-top: var(--space-sm);
+  }
+  .chip {
+    background-color: var(--color-surface);
+    color: var(--color-primary);
+    border: var(--border-width) solid var(--color-primary);
+    border-radius: var(--radius-lg);
+    padding: var(--space-xs) var(--space-md);
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+  }
+  .chip[aria-pressed="true"] {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+  .chip:disabled:not([aria-pressed="true"]) {
+    color: var(--color-text-medium);
+    border-color: var(--color-border);
+    cursor: default;
+  }
+
+  .chat-dock {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md) var(--space-md);
+    background-color: var(--color-surface);
+    border-top: var(--border-width) solid var(--color-border);
+  }
+  .ideas summary {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-high);
+    cursor: pointer;
+    padding: var(--space-xs) 0;
+  }
+  .ideas summary:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+  .ideas-empty { font-size: var(--font-size-xs); padding-bottom: var(--space-xs); }
+  .ideas-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    max-height: calc(var(--skel-card-h) * 1.5);
+    overflow-y: auto;
+  }
+  .ideas-list li {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-high);
+    background-color: var(--color-background);
+    border-radius: var(--radius-sm);
+    padding: var(--space-xs) var(--space-sm);
+  }
+
+  .composer { display: flex; gap: var(--space-sm); align-items: stretch; }
+  .composer textarea {
+    flex: 1;
+    resize: none;
+    font-family: inherit;
+    font-size: var(--font-size-md);
+    color: var(--color-text-high);
+    border: var(--border-width) solid var(--color-text-medium);
+    border-radius: var(--radius-md);
+    padding: var(--space-sm);
+  }
+  .composer textarea::placeholder { color: var(--color-text-medium); }
+  .composer textarea:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: 0;
+  }
+  .btn-send {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 0 var(--space-md);
+    font-family: inherit;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+  }
+  .btn-send:active { background-color: var(--color-primary-active); }
+
+  /* 5. İskelet (Adım 3) */
+  .sk-intro { margin-bottom: var(--space-md); }
+  .sk-section-title {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-high);
+    margin: var(--space-md) 0 var(--space-sm);
+  }
+  .sk-section-title:first-child { margin-top: 0; }
+  .idea-card { margin-bottom: var(--space-sm); }
+  .idea-source {
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+  }
+  .idea-text {
+    font-size: var(--font-size-md);
+    color: var(--color-text-high);
+    margin-top: var(--space-xs);
+  }
+  .concept {
+    margin-top: var(--space-sm);
+    padding-top: var(--space-sm);
+    border-top: var(--border-width) solid var(--color-border);
+  }
+  .concept-name {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-primary);
+  }
+  .concept-name span {
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-medium);
+  }
+  .concept-def { margin-top: var(--space-xs); }
+  .concept-src { font-size: var(--font-size-xs); margin-top: var(--space-xs); }
+  .sk-actions {
+    margin-top: auto;
+    padding-top: var(--space-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+  .sk-actions .btn-primary { margin-top: 0; }
+
+  /* 6. Rapor ve geri bildirim (Adım 4) */
+  .rp-card { margin-bottom: var(--space-sm); }
+  .rp-idea {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-high);
+    margin-top: var(--space-xs);
+  }
+  .rp-card .concept-name { margin-top: var(--space-xs); }
+  .frame {
+    display: block;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-high);
+    line-height: var(--line-height-body);
+    margin-top: var(--space-md);
+    margin-bottom: var(--space-sm);
+  }
+  .rp-input {
+    width: 100%;
+    resize: vertical;
+    font-family: inherit;
+    font-size: var(--font-size-md);
+    color: var(--color-text-high);
+    border: var(--border-width) solid var(--color-text-medium);
+    border-radius: var(--radius-md);
+    padding: var(--space-sm);
+  }
+  .rp-input::placeholder { color: var(--color-text-medium); }
+  .rp-input:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: 0;
+  }
+  .bank-label {
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    margin-top: var(--space-sm);
+  }
+  .word-bank .chips { margin-top: var(--space-xs); }
+
+  .fb-card { margin-bottom: var(--space-sm); }
+  .fb-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-sm);
+  }
+  .fb-head h3 {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-high);
+  }
+  .fb-head .tag { margin-bottom: 0; color: var(--color-text-high); white-space: nowrap; flex-shrink: 0; }
+  .fb-quote {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-high);
+    background-color: var(--color-background);
+    border-radius: var(--radius-sm);
+    padding: var(--space-sm);
+    margin-top: var(--space-sm);
+  }
+  .fb-good { margin-top: var(--space-sm); }
+  .fb-next {
+    color: var(--color-text-high);
+    font-weight: var(--font-weight-medium);
+    margin-top: var(--space-xs);
+  }
+
+  /* 7. Vakalar */
+  .case-card { margin-bottom: var(--space-sm); }
+  .case-card.is-locked h2 { color: var(--color-text-medium); }
+  .case-status {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-medium);
+    margin-top: var(--space-sm);
+  }
+  .icon-sm { width: var(--space-md); height: var(--space-md); stroke: currentColor; flex-shrink: 0; }
+  .questionable { color: var(--color-text-high); font-weight: var(--font-weight-medium); }
+
+  /* 8. Görünür gelişim */
+  .pg-sample {
+    font-size: var(--font-size-xs);
+    margin-bottom: var(--space-md);
+  }
+  .pg-sample .tag { margin: 0 var(--space-xs) 0 0; background-color: var(--color-surface); color: var(--color-text-high); }
+  .pg-empty { margin-bottom: var(--space-md); }
+  .pg-card { margin-bottom: var(--space-sm); }
+  .pg-row { margin-top: var(--space-sm); }
+  .pg-row .tag { margin-bottom: 0; }
+  .pg-row .fb-quote { margin-top: var(--space-xs); }
+  .pg-missing {
+    font-size: var(--font-size-sm);
+    margin-top: var(--space-xs);
+    padding: var(--space-sm);
+    border: var(--border-width) dashed var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+  .pg-table { padding: var(--space-sm) var(--space-md); }
+  .pg-tr {
+    display: grid;
+    grid-template-columns: 1fr var(--icon-lg) var(--icon-lg);
+    gap: var(--space-sm);
+    align-items: center;
+    padding: var(--space-sm) 0;
+    border-top: var(--border-width) solid var(--color-border);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-high);
+  }
+  .pg-tr.pg-th {
+    border-top: none;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-medium);
+  }
+  .pg-th span:not(:first-child), .pg-val { text-align: center; }
+  .pg-val { font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
+  .pg-note { font-size: var(--font-size-xs); margin-top: var(--space-sm); }
+  .pg-table + .pg-note { margin-top: calc(-1 * var(--space-xs)); margin-bottom: var(--space-sm); }
+  .pg-map { list-style: none; }
+  .pg-map li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding: var(--space-sm) 0;
+    border-top: var(--border-width) solid var(--color-border);
+    font-size: var(--font-size-sm);
+  }
+  .pg-map li:first-child { border-top: none; padding-top: 0; }
+  .pg-map-name { color: var(--color-text-high); font-weight: var(--font-weight-medium); }
+  .pg-map-cases { color: var(--color-text-medium); white-space: nowrap; }
+  .pg-reflect { margin-top: var(--space-md); }
+  .pg-reflect .frame { margin-top: var(--space-sm); }
+
+  /* 9. Silme ve başarı */
+  .ideas-list li { display: block; }
+  .idea-row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); }
+  .link-btn {
+    background: none;
+    border: none;
+    color: var(--color-text-medium);
+    font-family: inherit;
+    font-size: var(--font-size-xs);
+    text-decoration: underline;
+    padding: var(--space-xs);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .confirm {
+    margin-top: var(--space-sm);
+    padding: var(--space-sm);
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+  .confirm p { font-size: var(--font-size-sm); color: var(--color-text-high); }
+  .confirm-actions { display: flex; gap: var(--space-sm); margin-top: var(--space-sm); }
+  .btn-danger, .btn-text {
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    border-radius: var(--radius-md);
+    padding: var(--space-xs) var(--space-md);
+    cursor: pointer;
+  }
+  .btn-danger {
+    background-color: var(--color-surface);
+    color: var(--color-error-text);
+    border: var(--border-width) solid var(--color-error-text);
+  }
+  .btn-text { background: none; border: var(--border-width) solid transparent; color: var(--color-text-high); }
+  .confirm button:focus-visible, .link-btn:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+  .idea-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); }
+  .success-banner { border-color: var(--color-primary); margin-bottom: var(--space-md); }
+  .success-banner h2 { font-size: var(--font-size-md); }
+  .success-banner p { margin-top: var(--space-xs); }
+
+  /* 1. Boş Hâl */
+  .empty-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    margin-bottom: var(--space-xl);
+  }
+  .empty-icon { margin-bottom: var(--space-lg); }
+  .icon-lg { width: var(--icon-lg); height: var(--icon-lg); stroke: var(--color-text-medium); }
+  .icon-md { width: var(--icon-md); height: var(--icon-md); stroke: var(--color-error-text); }
+
+  /* 2. Yükleniyor Hâli — iskelet */
+  .skeleton-block {
+    background-color: var(--color-border);
+    border-radius: var(--radius-sm);
+    animation: pulse var(--duration-pulse) infinite;
+  }
+  .skel-title { height: var(--skel-title-h); width: 50%; margin-bottom: var(--space-md); }
+  .skel-title.narrow { width: 40%; margin-top: var(--space-md); }
+  .skel-text { height: var(--skel-text-h); width: 100%; margin-bottom: var(--space-xs); }
+  .skel-text.short { width: 70%; margin-bottom: var(--space-md); }
+  .skel-card { height: var(--skel-card-h); width: 100%; margin-bottom: var(--space-md); border-radius: var(--radius-md); }
+
+  @keyframes pulse {
+    0%   { opacity: 0.6; }
+    50%  { opacity: 0.3; }
+    100% { opacity: 0.6; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton-block { animation: none; }
+  }
+
+  .loading-text { font-size: var(--font-size-sm); color: var(--color-text-medium); margin-bottom: var(--space-md); }
+
+  /* 3. Hata Hâli */
+  .error-card {
+    background-color: var(--color-error-bg);
+    border: var(--border-width) solid var(--color-error-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .error-card p {
+    color: var(--color-error-text);
+    margin-top: var(--space-sm);
+    font-weight: var(--font-weight-medium);
+  }
+
+  /* Yalnızca ekran okuyucu */
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* =====================================================================
+     v5 KATMANI · sıcak palet, yuvarlak köşeler, balonlar, renk bloğu
+     Renk anlamları: mor blok = devam et · açık mor = öğrencinin sesi · tonlu balon = CaseELT'in sesi
+     ===================================================================== */
+  [hidden] { display: none !important; }
+  .composer .btn-send:disabled, #btn-idk:disabled, .test-controls button:disabled { opacity: 0.5; cursor: default; }
+  .mobile-container { background-color: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-xl); }
+  @media (max-width: 420px) { .mobile-container { border: none; border-radius: 0; } }
+  .test-controls { background-color: var(--color-bg); }
+  .test-controls button[aria-pressed="true"] { color: var(--color-text); }
+
+  /* Üst bar ve logo */
+  .header { display: flex; justify-content: space-between; align-items: center; background-color: var(--color-surface); border-bottom: none; padding: var(--space-lg) var(--space-md) var(--space-sm); }
+  .brand { display: inline-flex; align-items: center; gap: var(--space-sm); }
+  .mark { width: var(--step-marker); height: var(--step-marker); flex-shrink: 0; }
+  .mark-bubble { fill: var(--color-primary); }
+  .mark-q1 { fill: var(--color-on-primary); }
+  .mark-q2 { fill: var(--color-on-primary-muted); }
+  .wordmark { font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); color: var(--color-text); }
+  .header-meta { font-size: var(--font-size-xs); color: var(--color-text-muted); }
+
+  /* Ortak bileşenler */
+  .card { background-color: var(--color-bg); border: none; border-radius: var(--radius-lg); }
+  .tag { background-color: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-full); }
+  .btn-primary { border-radius: var(--radius-full); }
+  .btn-secondary { border-radius: var(--radius-full); border-color: var(--color-border-strong); }
+  .btn-send { border-radius: var(--radius-full); }
+  .rp-input, .composer textarea { background-color: var(--color-surface); border-color: var(--color-border-strong); }
+  .fb-quote, .pg-row .fb-quote { background-color: var(--color-surface); }
+  .success-banner { background-color: var(--color-primary-soft); border: none; }
+  .error-card { background-color: var(--color-surface); border-color: var(--color-error); border-radius: var(--radius-lg); }
+  .step-label { color: var(--color-text-muted); }
+  #sc-title, .sk-intro h2 { font-size: var(--font-size-lg); }
+
+  /* Sohbet: v5 balonları */
+  .chat-head, .chat-dock { background-color: var(--color-surface); }
+  .msg { padding: var(--space-sm) var(--space-md); }
+  .msg-user { background-color: var(--color-primary-soft); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg); }
+  .msg-user p { font-family: var(--font-reading); font-size: var(--font-size-md); line-height: var(--line-height-tight); }
+  .msg-ai { background-color: var(--color-bg); border: none; border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-xs); }
+  .typing-msg { display: flex; gap: var(--space-xs); align-items: center; }
+  .typing-msg span { width: var(--space-sm); height: var(--space-sm); border-radius: var(--radius-full); background-color: var(--color-text-muted); animation: dot var(--duration-pulse) infinite; }
+  .typing-msg span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-msg span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dot { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+  /* Bölümler */
+  .section { border-top: var(--border-width) solid var(--color-border); padding-top: var(--space-md); }
+  .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); margin-bottom: var(--space-md); }
+  .section-title { font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); color: var(--color-text); }
+  .section-meta { font-size: var(--font-size-xs); color: var(--color-text-muted); }
+  .section-sub { font-size: var(--font-size-xs); color: var(--color-text-muted); margin: calc(-1 * var(--space-sm)) 0 var(--space-sm); }
+  .stack { display: flex; flex-direction: column; gap: var(--space-xl); }
+  .stack > .success-banner { margin: 0; }
+  .link { background: none; border: none; padding: var(--space-xs) 0 0; font-family: inherit; font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--color-primary); text-decoration: underline; text-underline-offset: var(--space-xs); cursor: pointer; }
+  .meta { font-size: var(--font-size-xs); color: var(--color-text-muted); }
+
+  /* Renk bloğu (ana ekran) */
+  .hero { background-color: var(--color-primary); color: var(--color-on-primary); border-radius: var(--radius-xl); padding: var(--space-md) var(--space-md) var(--space-md); }
+  .hero-label { font-size: var(--font-size-sm); color: var(--color-on-primary-muted); }
+  .hero-title { font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); margin-top: var(--space-xs); color: var(--color-on-primary); }
+  .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-xs); margin-top: var(--space-md); }
+  .seg span { height: var(--space-xs); border-radius: var(--radius-full); background-color: var(--color-on-primary-muted); opacity: 0.35; }
+  .seg span.done { background-color: var(--color-on-primary); opacity: 1; }
+  .hero-text { font-size: var(--font-size-sm); color: var(--color-on-primary-muted); margin-top: var(--space-sm); }
+  .hero-text b { color: var(--color-on-primary); font-weight: var(--font-weight-semibold); }
+  .btn-inverse { display: block; width: 100%; margin-top: var(--space-md); background-color: var(--color-surface); color: var(--color-primary); border: none; border-radius: var(--radius-full); font-family: inherit; font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); padding: var(--space-md); cursor: pointer; }
+  [data-theme="dark"] .btn-inverse { background-color: var(--color-bg); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn-inverse { background-color: var(--color-bg); } }
+
+  /* İllüstrasyon yer tutucusu: sahte çizim yok, yalnızca alan ve çizim notu */
+  .illus { aspect-ratio: 16 / 9; border: var(--border-width) dashed var(--color-on-primary-muted); border-radius: var(--radius-lg); margin-bottom: var(--space-md); padding: var(--space-md); display: flex; flex-direction: column; justify-content: flex-end; }
+  .illus-label { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-on-primary); }
+  .illus-note { font-size: var(--font-size-xs); color: var(--color-on-primary-muted); margin-top: var(--space-xs); }
+  .illus.neutral { border-color: var(--color-border-strong); background-color: var(--color-bg); }
+  .illus.neutral .illus-label { color: var(--color-text); }
+  .illus.neutral .illus-note { color: var(--color-text-muted); }
+
+  /* Konuşma balonları (ana ekran, iskelet, defter) */
+  .dialog { display: flex; flex-direction: column; gap: var(--space-xs); }
+  .turn { display: flex; flex-direction: column; max-width: 85%; }
+  .turn.me { align-self: flex-end; align-items: flex-end; }
+  .turn.app { align-self: flex-start; align-items: flex-start; }
+  .bubble { padding: var(--space-sm) var(--space-md); }
+  .me .bubble { background-color: var(--color-primary-soft); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg); }
+  .app .bubble { background-color: var(--color-bg); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-xs); }
+  .me .bubble p { font-family: var(--font-reading); font-size: var(--font-size-lg); line-height: var(--line-height-tight); color: var(--color-text); }
+  .app .bubble p { font-size: var(--font-size-sm); color: var(--color-text); }
+  .app .bubble p + p { margin-top: var(--space-xs); }
+  .app .bubble b { font-weight: var(--font-weight-semibold); }
+  .app .bubble em { font-style: italic; color: var(--color-text-muted); }
+  .app .bubble .q { font-weight: var(--font-weight-semibold); }
+  .app .bubble .def, .app .bubble .src { color: var(--color-text-muted); }
+  .app .bubble .src { font-size: var(--font-size-xs); }
+  .who { font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: var(--space-xs); padding: 0 var(--space-xs); }
+  .who-row { display: flex; gap: var(--space-sm); align-items: baseline; }
+  .reply { position: relative; align-self: flex-start; max-width: 85%; }
+  .reply .turn.app { max-width: none; }
+  .dialog .turn.me.animate { animation: bubble-in var(--duration-enter) ease-out both; }
+  .dialog .reply.animate .turn.app { animation: bubble-in var(--duration-enter) ease-out both; animation-delay: calc(var(--duration-enter) + var(--delay-reply)); }
+  .typing { position: absolute; left: 0; top: 0; display: flex; gap: var(--space-xs); padding: var(--space-sm) var(--space-md); background-color: var(--color-bg); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-xs); opacity: 0; animation: typing-show var(--delay-reply) linear var(--duration-enter) both; }
+  .typing span { width: var(--space-sm); height: var(--space-sm); border-radius: var(--radius-full); background-color: var(--color-text-muted); animation: dot var(--duration-pulse) infinite; }
+  @keyframes bubble-in { from { opacity: 0; transform: translateY(var(--space-sm)); } to { opacity: 1; transform: none; } }
+  @keyframes typing-show { 0% { opacity: 0; } 10%, 90% { opacity: 1; } 100% { opacity: 0; } }
+  .example-tag { display: inline-block; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); color: var(--color-text-muted); border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-full); padding: 0 var(--space-sm); }
+
+  /* Vaka listesi */
+  .list { list-style: none; }
+  .list li { display: grid; grid-template-columns: 1fr auto; column-gap: var(--space-md); padding: var(--space-sm) 0; }
+  .list li + li { border-top: var(--border-width) solid var(--color-border); }
+  .list li:first-child { padding-top: 0; }
+  .list .case-num { grid-column: 1 / -1; font-size: var(--font-size-xs); color: var(--color-text-muted); }
+  .list .case-title { font-size: var(--font-size-sm); color: var(--color-text); }
+  .list .lock-note { grid-column: 1 / -1; font-size: var(--font-size-xs); color: var(--color-text-muted); }
+  .pill { align-self: center; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); border-radius: var(--radius-full); padding: 0 var(--space-sm); white-space: nowrap; color: var(--color-text-muted); border: var(--border-width) solid var(--color-border); }
+  .pill.now { color: var(--color-on-primary); background-color: var(--color-primary); border-color: var(--color-primary); }
+  .how { list-style: none; counter-reset: s; }
+  .how li { counter-increment: s; display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-xs) 0; font-size: var(--font-size-sm); color: var(--color-text); }
+  .how li::before { content: counter(s); flex-shrink: 0; width: var(--step-marker); height: var(--step-marker); border-radius: var(--radius-full); background-color: var(--color-primary-soft); color: var(--color-primary); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); display: flex; align-items: center; justify-content: center; }
+
+  /* İskelet: gözlem ve boş yuva */
+  .case-text { font-size: var(--font-size-sm); color: var(--color-text); }
+  .slot { border: var(--border-width) dashed var(--color-border-strong); border-radius: var(--radius-lg); padding: var(--space-md); }
+  .slot > * + * { margin-top: var(--space-xs); }
+  .slot-q { font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--color-text); }
+  .sk-pair + .sk-pair { margin-top: var(--space-md); }
+
+  /* Kavram defteri */
+  .nb-title { font-family: var(--font-reading); font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); color: var(--color-text); }
+  .nb-lead { font-size: var(--font-size-sm); color: var(--color-text-muted); margin-top: var(--space-xs); }
+  .filters { display: flex; gap: var(--space-sm); flex-wrap: wrap; }
+  .filter { background-color: var(--color-surface); color: var(--color-text); border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-full); padding: var(--space-xs) var(--space-md); font-family: inherit; font-size: var(--font-size-sm); cursor: pointer; }
+  .filter[aria-pressed="true"] { background-color: var(--color-text); color: var(--color-surface); border-color: var(--color-text); font-weight: var(--font-weight-semibold); }
+  .letter { font-family: var(--font-reading); font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); color: var(--color-text-muted); border-bottom: var(--border-width) solid var(--color-border); padding-bottom: var(--space-xs); }
+  .letter-group { display: flex; flex-direction: column; gap: var(--space-lg); }
+  .entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); }
+  .entry-name { font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); color: var(--color-text); }
+  .entry-count { font-size: var(--font-size-xs); color: var(--color-text-muted); white-space: nowrap; }
+  .entry-en { font-size: var(--font-size-sm); font-style: italic; color: var(--color-text-muted); }
+  .entry-def { font-size: var(--font-size-sm); color: var(--color-text-muted); margin-top: var(--space-xs); }
+  .entry-src { font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: var(--space-sm); }
+  .entry .dialog { margin-top: var(--space-sm); }
+  .entry .me .bubble p { font-size: var(--font-size-md); }
+  .back { background: none; border: none; padding: 0; font-family: inherit; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-text); text-decoration: underline; text-underline-offset: var(--space-xs); cursor: pointer; align-self: flex-start; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dialog .turn.me.animate, .dialog .reply.animate .turn.app { animation: none; }
+    .typing { display: none; }
+    .typing-msg span { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="mobile-container">
+
+  <!-- Yalnızca prototip demosu için durum değiştirici -->
+  <div class="test-controls" role="group" aria-label="Prototip hâl seçici">
+    <button type="button" id="reset-saved">Kaydı sıfırla</button>
+    <button type="button" data-state="state-cases" aria-pressed="true">Ana ekran</button>
+    <button type="button" id="ai-toggle" aria-pressed="false" disabled>Yapay zekâ bağlanıyor</button>
+    <button type="button" id="theme-toggle" aria-pressed="false">Koyu tema</button>
+    <button type="button" data-state="state-notebook" aria-pressed="false">Defter</button>
+    <button type="button" data-state="state-progress" aria-pressed="false">Gelişim</button>
+    <button type="button" data-state="state-filled" aria-pressed="false">Dolu</button>
+    <button type="button" data-state="state-empty" aria-pressed="false">Boş</button>
+    <button type="button" data-state="state-chat" aria-pressed="false">Sohbet</button>
+    <button type="button" data-state="state-skeleton" aria-pressed="false">İskelet</button>
+    <button type="button" data-state="state-report" aria-pressed="false">Rapor</button>
+    <button type="button" data-state="state-feedback" aria-pressed="false">Geri bildirim</button>
+    <button type="button" data-state="state-loading" aria-pressed="false">Yükleniyor</button>
+    <button type="button" data-state="state-error" aria-pressed="false">Hata</button>
+  </div>
+
+  <header class="header">
+    <span class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path class="mark-bubble" d="M20 4 H44 A16 16 0 0 1 60 20 V56 A4 4 0 0 1 56 60 H20 A16 16 0 0 1 4 44 V20 A16 16 0 0 1 20 4 Z"/><g class="mark-q1"><circle cx="24" cy="36" r="6.5"/><path d="M17.6 35.2 C17.2 27.5 21.2 22.4 28.4 20.6 L29.4 23.6 C25 25 22.9 28.3 23.3 33.4 Z"/></g><g class="mark-q2"><circle cx="40" cy="36" r="6.5"/><path d="M33.6 35.2 C33.2 27.5 37.2 22.4 44.4 20.6 L45.4 23.6 C41 25 38.9 28.3 39.3 33.4 Z"/></g></svg><span class="wordmark">CaseELT</span></span>
+    <span class="header-meta">ELT 1. sınıf</span>
+  </header>
+
+  <main id="app">
+
+    <!-- DOLU -->
+    <section id="state-filled" class="view-state is-visible" aria-label="Vaka">
+      <p class="step-label">Adım 1 / 4, senaryo</p>
+      <figure class="illus neutral" aria-label="İllüstrasyon alanı">
+        <figcaption><span class="illus-label">İllüstrasyon alanı</span><p class="illus-note" id="sc-illus"></p></figcaption>
+      </figure>
+
+      <div class="card">
+        <span class="tag" id="sc-tag">Vaka #01</span>
+        <h2 id="sc-title">"th" sesi neden "d" oluyor?</h2>
+        <p id="sc-text">Staj yaptığın sınıfta bir öğrenci "this" yerine "dis", "they" yerine "dey" diyor. Bu hata her derste tekrar ediyor.</p>
+      </div>
+
+      <div class="card">
+        <h2>Senin deneyimin</h2>
+        <ul class="prompt-list" id="sc-exp">
+          <li>İngilizce öğrenirken senin de zorlandığın bir ses oldu mu?</li>
+          <li>Öğretmenin bunu fark ettiğinde ne yapardı?</li>
+        </ul>
+        <p class="hint">Terim bilmene gerek yok. Tartışmada kendi cümlelerinle anlatacaksın.</p>
+      </div>
+
+      <button type="button" class="btn-primary" data-action="start-discussion">Tartışmaya Başla</button>
+    </section>
+
+    <!-- SOHBET (Adım 2) -->
+    <section id="state-chat" class="view-state chat-view" aria-label="Tartışma">
+      <div class="chat-head">
+        <p class="step-label">Adım 2 / 4, tartışma</p>
+        <p class="case-line"><span class="tag" id="chat-tag">Vaka #01</span> <span id="chat-title">"th" sesi neden "d" oluyor?</span></p>
+      </div>
+
+      <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="Sohbet geçmişi"></div>
+
+      <div class="chat-dock">
+        <details class="ideas">
+          <summary>Fikirlerin (<span id="idea-count">0</span>)</summary>
+          <p class="ideas-empty" id="ideas-empty">Henüz fikir yok. Yazdığın her fikir burada birikir ve raporuna senin adınla girer.</p>
+          <ul class="ideas-list" id="idea-list"></ul>
+        </details>
+
+        <button type="button" class="btn-secondary" id="btn-idk">Bilmiyorum</button>
+
+        <form class="composer" id="composer">
+          <label class="sr-only" for="msg-input">Mesajın</label>
+          <textarea id="msg-input" rows="2" placeholder="Kendi cümlelerinle yaz"></textarea>
+          <button type="submit" class="btn-send">Gönder</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- İSKELET (Adım 3) -->
+    <section id="state-skeleton" class="view-state" aria-label="Rapor iskeleti">
+      <p class="step-label">Adım 3 / 4, iskelet</p>
+      <div class="sk-intro">
+        <h2>Fikirlerinin akademik adları var</h2>
+        <p>Tartışmada yazdığın fikirler raporunun iskeletine yerleşti. Her birinin akademide nasıl adlandırıldığını aşağıda görebilirsin.</p>
+      </div>
+
+      <div id="sk-body"></div>
+
+      <div class="sk-actions">
+        <button type="button" class="btn-secondary" data-action="back-to-chat">Sohbete dön, fikir ekle</button>
+        <button type="button" class="btn-primary" data-action="go-report">Rapora Geç</button>
+      </div>
+    </section>
+
+    <!-- RAPOR (Adım 4) -->
+    <section id="state-report" class="view-state" aria-label="Rapor yazımı">
+      <p class="step-label">Adım 4 / 4, rapor</p>
+      <div class="sk-intro">
+        <h2>Fikirlerini rapora dönüştür</h2>
+        <p>Türkçe düşünebilirsin. Her bölümde bir İngilizce kalıp var. Boşluğu önce Türkçe doldurabilir, sonra kelime kutusuyla İngilizceye taşıyabilirsin.</p>
+      </div>
+      <div id="rp-body"></div>
+      <div class="sk-actions">
+        <button type="button" class="btn-primary" data-action="get-feedback">Geri Bildirim Al</button>
+      </div>
+    </section>
+
+    <!-- GERİ BİLDİRİM (Adım 4) -->
+    <section id="state-feedback" class="view-state" aria-label="Geri bildirim">
+      <p class="step-label">Adım 4 / 4, geri bildirim</p>
+      <div class="sk-intro">
+        <h2 id="fb-title">Raporuna bakalım</h2>
+        <p id="fb-summary"></p>
+      </div>
+      <div id="fb-body"></div>
+      <div class="sk-actions">
+        <button type="button" class="btn-secondary" data-action="back-to-report">Raporuna dön, geliştir</button>
+        <button type="button" class="btn-primary" data-action="complete-case">Vakayı Tamamla</button>
+      </div>
+    </section>
+
+    <!-- VAKALAR (sırayla açılır) -->
+    <section id="state-cases" class="view-state" aria-label="Ana ekran">
+      <div class="stack" id="home-body"></div>
+    </section>
+
+    <!-- KAVRAM DEFTERİ -->
+    <section id="state-notebook" class="view-state" aria-label="Kavram defteri">
+      <div class="stack" id="nb-body"></div>
+    </section>
+
+    <!-- GÖRÜNÜR GELİŞİM -->
+    <section id="state-progress" class="view-state" aria-label="Gelişimin">
+      <div class="sk-intro">
+        <h2>Gelişimin</h2>
+        <p>İki vakada yazdıklarına birlikte bakalım. Buradaki her cümle senin.</p>
+      </div>
+      <div id="pg-body"></div>
+      <div class="sk-actions">
+        <button type="button" class="btn-primary" data-action="go-cases">Ana ekrana dön</button>
+      </div>
+    </section>
+
+    <!-- BOŞ -->
+    <section id="state-empty" class="view-state" aria-label="Vaka yok">
+      <div class="empty-wrapper">
+        <div class="empty-icon">
+          <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+        </div>
+        <h2>Henüz bir vakaya başlamadın</h2>
+        <p>İlk vakan seni bekliyor.</p>
+      </div>
+      <button type="button" class="btn-primary" data-action="load-case">İlk Vakayı Başlat</button>
+    </section>
+
+    <!-- YÜKLENİYOR -->
+    <section id="state-loading" class="view-state" aria-busy="true" aria-label="Yükleniyor">
+      <p class="loading-text" role="status">Vakan hazırlanıyor. Bu sırada kendi deneyimini düşünmeye başlayabilirsin.</p>
+      <div class="skeleton-block skel-title" aria-hidden="true"></div>
+      <div class="skeleton-block skel-card" aria-hidden="true"></div>
+      <div class="skeleton-block skel-title narrow" aria-hidden="true"></div>
+      <div class="skeleton-block skel-text" aria-hidden="true"></div>
+      <div class="skeleton-block skel-text" aria-hidden="true"></div>
+      <div class="skeleton-block skel-text short" aria-hidden="true"></div>
+    </section>
+
+    <!-- HATA -->
+    <section id="state-error" class="view-state" aria-label="Hata">
+      <div class="error-card" role="alert">
+        <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <p id="error-text">Bağlantı koptu. İnternetini kontrol edip tekrar dene.</p>
+      </div>
+      <button type="button" class="btn-primary" data-action="load-case">Tekrar Dene</button>
+    </section>
+
+  </main>
+  <div id="live" class="sr-only" aria-live="polite"></div>
+</div>
+
+<script>
+  (function () {
+    var LOAD_DELAY_MS = 1200;
+    var REPLY_DELAY_MS = 500;
+    var loadTimer = null;
+
+    /* =====================================================================
+       VAKA İÇERİKLERİ
+       Prototip içeriği: kavram açıklamaları ve kaynaklar taslaktır,
+       yayın öncesi uzman onayı gerekir. Senaryolu yanıtlar, yapay zekâya ulaşılamadığında kullanılan yedektir.
+       ===================================================================== */
+    var CASES = {
+      c1: {
+        tag: 'Vaka #01', startLabel: 'Vaka #01\'i Başlat', continueLabel: 'Vaka #01\'e Devam Et',
+        illus: 'Bir öğrenci ayağa kalkmış okuyor; tahtada “this” yazıyor. Öğretmen dinliyor.',
+        teaser: 'Sınıfta “this” yerine “dis” diyen bir öğrencinin hatasının nedenini araştır.',
+        title: '"th" sesi neden "d" oluyor?',
+        text: 'Staj yaptığın sınıfta bir öğrenci "this" yerine "dis", "they" yerine "dey" diyor. Bu hata her derste tekrar ediyor.',
+        experience: [
+          'İngilizce öğrenirken senin de zorlandığın bir ses oldu mu?',
+          'Öğretmenin bunu fark ettiğinde ne yapardı?'
+        ],
+        chatOpen: 'Vakadaki öğrenci "this" yerine "dis" diyor. Sence bunun nedeni ne olabilir? Kendi deneyiminden yola çıkabilirsin.',
+        followUps: [
+          'Bunu fikirlerine ekledim. Bu öğrencinin yerinde sen olsaydın, bu sesi söylerken en çok neyi zor bulurdun?',
+          'Not ettim. Bu hatanın her derste tekrar etmesinin başka bir nedeni olabilir mi?',
+          'Ekledim. Peki öğretmen bu hatayı duyunca ne yapıyor olabilir, sence?',
+          'Fikirlerin artıyor. Şimdiye kadar yazdıklarından hangisi sana en güçlü geliyor, neden?'
+        ],
+        hints: {
+          'Sınıf ortamı': 'Sınıfta bu öğrencinin konuşmasını etkileyen ne olabilir? Sen hangi ortamda daha rahat konuşuyordun?',
+          'Arkadaşlarının tepkisi': 'Bu öğrenci "dis" dediğinde arkadaşları ne yapıyor olabilir? Bu, onun konuşma isteğini nasıl etkiler?',
+          'Öğrencinin duyması': 'Öğretmen "this" dediğinde öğrenci bunu nasıl duyuyor olabilir? Sen bir İngilizce sesi ilk duyduğunda nasıl algılamıştın?',
+          'Öğretmenin tepkisi': 'Öğretmen bu hatayı duyunca ne yapıyor olabilir? Seni bir öğretmen düzelttiğinde ne hissetmiştin?'
+        },
+        concepts: [
+          { id: 'perception', match: /(duy|algıla|ayırt|fark(ı|ında|edemi|etmi)|aynı (san|gel|ses)|ayn[ıi] gibi|kulağ)/,
+            name: 'Algı ve üretim ilişkisi', en: 'perception and production',
+            def: 'Bir sesi doğru söyleyebilmek için önce onu diğer seslerden ayırt edebilmek gerekir.',
+            src: 'Flege (1995), Speech Learning Model',
+            frame: 'The learner may not hear the difference between "th" and "d" because',
+            bank: ['the two sounds seem the same', 'to hear the difference', 'perception'] },
+          { id: 'l1', match: /(türkçe|anadil|ana dil|dilimizde|bizim dil|ses yok|benzemiyor|en yakın|alışık değil)/,
+            name: 'Anadil aktarımı', en: 'L1 transfer',
+            def: 'Anadildeki alışkanlıklar yeni dile taşınır. Burada Türkçede olmayan "th" sesi yerine en yakın ses olan "d" kullanılıyor.',
+            src: 'Odlin (1989), Language Transfer',
+            frame: 'The learner may use a "d" sound instead of "th" because',
+            bank: ['this sound does not exist in Turkish', 'the closest Turkish sound', 'L1 transfer'] },
+          { id: 'affective', match: /(alay|utan|gül|kork|çekin|kayg)/,
+            name: 'Duyuşsal filtre', en: 'affective filter',
+            def: 'Kaygı ve utanç arttıkça öğrencinin dili kullanma ve öğrenme isteği azalır.',
+            src: 'Krashen (1982)',
+            frame: 'The learner may avoid speaking because',
+            bank: ['feel embarrassed', 'classmates laugh', 'affective filter'] },
+          { id: 'fossil', match: /(alışkanl|her ders|kalıcı|yerleş|oturmuş|yıllardır|hep böyle)/,
+            name: 'Fosilleşme', en: 'fossilization',
+            def: 'Bir hata uzun süre düzeltilmeden kalınca kalıcı bir alışkanlığa dönüşebilir.',
+            src: 'Selinker (1972), Interlanguage',
+            frame: 'This error may have become a habit because',
+            bank: ['no one corrected it', 'over a long time', 'fossilization'] },
+          { id: 'feedback', match: /(düzelt|öğretmen|tepki|geri bildirim)/,
+            name: 'Düzeltici geri bildirim', en: 'corrective feedback',
+            def: 'Öğretmenin hataya verdiği tepki. Öğrenciyi utandırmadan doğru biçimi gösteren farklı yolları vardır.',
+            src: 'Lyster ve Ranta (1997)',
+            frame: 'The teacher\'s reaction may matter because',
+            bank: ['does not correct the learner', 'without embarrassing', 'corrective feedback'] }
+        ],
+        own: { frame: 'Another possible reason is that', bank: ['the classroom', 'this may lead to', 'because'] },
+        sampleIdeas: ['Türkçede bu ses yok galiba', 'Öğretmeni farklı duyuyor olabilir', 'Arkadaşları alay ediyor olabilir', 'Öğretmen hiç düzeltmiyor'],
+        observation: { src: 'Öğrenci her derste "this" yerine "dis", "they" yerine "dey" diyor.',
+                       frame: 'In class, the learner', bank: ['pronounces', 'instead of', 'in every lesson'] },
+        solution: { question: 'Öğretmen bu öğrenciyi utandırmadan nasıl düzeltebilir?',
+                    frame: 'To help the learner, the teacher could', bank: ['without embarrassing the learner', 'so that the learner', 'first'] },
+        questions: {
+          obs:   { empty: 'Sınıfta tam olarak ne gözlendi?',
+                   next: 'Bu hatanın hangi durumlarda ortaya çıktığını da ekleyebilir misin? Örneğin konuşurken mi, okurken mi?' },
+          cause: { empty: 'Bu fikir öğrencinin hatasını nasıl açıklıyor olabilir?',
+                   next: 'Bu nedeni vakadaki gözlemle nasıl destekleyebilirsin?' },
+          sol:   { empty: 'Öğretmen bu öğrenciye nasıl yardım edebilir?',
+                   next: 'Bu çözüm öğrenciyi utandırmadan nasıl uygulanabilir?' }
+        }
+      },
+
+      c2: {
+        tag: 'Vaka #02', startLabel: 'Vaka #02\'yi Başlat', continueLabel: 'Vaka #02\'ye Devam Et',
+        illus: 'Elif sırasında sessiz oturuyor, elini kaldırmamış. Arkasında iki arkadaşı gülüyor; öğretmen tahtanın önünde.',
+        teaser: 'Derste konuşmaktan çekinen bir öğrencinin sessizliğinin nedenlerini araştır.',
+        title: 'Elif neden hiç konuşmuyor?',
+        text: 'Staj yaptığın 9. sınıfta Elif yazılı sınavlarda başarılı ama konuşma etkinliklerinde hep sessiz. Geçen hafta bir cümle kurmayı denedi: "He go to school." Öğretmen herkesin önünde "Goes! Üçüncü tekil şahıs!" diye düzeltti, birkaç öğrenci güldü. Elif o günden beri hiç söz almadı.',
+        experience: [
+          'Derste söz almaktan çekindiğin bir an oldu mu? Seni ne durdurdu?',
+          'Senin ya da bir arkadaşının hatası herkesin önünde düzeltildiğinde neler hissettin?'
+        ],
+        chatOpen: 'Elif o günden beri hiç söz almadı. Sence onu susturan ne olmuş olabilir? Kendi deneyiminden yola çıkabilirsin.',
+        followUps: [
+          'Bunu fikirlerine ekledim. Elif\'in yerinde sen olsaydın, bir sonraki derste el kaldırmadan önce aklından ne geçerdi?',
+          'Not ettim. Öğretmen aynı hatayı başka bir şekilde düzeltseydi Elif\'in tepkisi değişir miydi?',
+          'Ekledim. Şimdi Elif\'in "He go to school" cümlesine bakalım. Vaka #01\'de bir hatanın Türkçeden kaynaklanabileceğini görmüştük. Bu hata da Türkçeden mi geliyor olabilir, yoksa başka bir nedeni mi var?',
+          'Fikirlerin artıyor. Şimdiye kadar yazdıklarından hangisi Elif\'i en çok etkilemiş olabilir, neden?'
+        ],
+        hints: {
+          'Elif\'in duyguları': 'O derste Elif ne hissetmiş olabilir? Sen benzer bir anda ne hissetmiştin?',
+          'Arkadaşlarının tepkisi': 'Arkadaşları güldüğünde Elif\'in bir sonraki derse bakışı nasıl değişmiş olabilir?',
+          'Öğretmenin düzeltme biçimi': 'Öğretmen "Goes!" demek yerine başka ne yapabilirdi? Seni hangi düzeltme biçimi rahatsız etmezdi?',
+          'Hatanın kendisi': '"He go to school" derken Elif ne demek istiyordu? Anlam yine de anlaşılıyor muydu?'
+        },
+        // Sıra önemli: daha özgül kalıplar önce gelir
+        concepts: [
+          { id: 'l1q', match: /(türkçe|anadil)/, questionable: true,
+            name: 'Anadil aktarımı', en: 'L1 transfer',
+            def: 'Bu hatayı farklı anadillerden öğrenciler de yapıyor. Bu bilgi açıklamayı nasıl değiştirir?',
+            src: 'Odlin (1989), Language Transfer',
+            frame: 'The error "He go" may come from Turkish because',
+            bank: ['in Turkish', 'but learners with other first languages', 'L1 transfer'] },
+          { id: 'developmental', match: /(herkes yap|herkes de yap|başka dil|gelişim|diğer öğrenci)/,
+            name: 'Gelişimsel (dil içi) hata', en: 'developmental / intralingual error',
+            def: 'Anadilden değil, öğrenilen dilin kendi kurallarından kaynaklanan hata. Farklı anadillerden öğrenciler benzer biçimde yapar.',
+            src: 'Richards (1971); Dulay ve Burt (1974)',
+            frame: 'The error "He go" may not come from Turkish because',
+            bank: ['learners with other first languages', 'the third person -s', 'a developmental error'] },
+          { id: 'wait', match: /(zaman|bekle|acele|süre)/,
+            name: 'Bekleme süresi', en: 'wait time',
+            def: 'Öğretmenin soru sorduktan sonra cevap için beklediği süre. Süre uzadığında katılım artabilir.',
+            src: 'Rowe (1986)',
+            frame: 'The teacher could give Elif more time because',
+            bank: ['to think before answering', 'so that', 'wait time'] },
+          { id: 'fluency', match: /(anlam|anlaşıl|akıcı)/,
+            name: 'Akıcılık ve doğruluk', en: 'fluency and accuracy',
+            def: 'Akıcılık mesajı rahatça iletebilmek, doğruluk dil kurallarına uygun konuşmaktır. Öğretmen hangisini önceleyeceğine bağlama göre karar verir.',
+            src: 'Brumfit (1984)',
+            frame: 'The teacher could focus on meaning first because',
+            bank: ['the message was clear', 'fluency', 'accuracy'] },
+          { id: 'mistake', match: /(yazılı|unut|kural)/,
+            name: 'Hata ve yanılgı ayrımı', en: 'error and mistake',
+            def: 'Error, öğrencinin henüz bilmediği bir kuralı gösterir; mistake, bildiği hâlde anlık bir sürçmedir.',
+            src: 'Corder (1967)',
+            frame: 'Elif may know the rule but',
+            bank: ['forgets it while speaking', 'under pressure', 'a mistake, not an error'] },
+          { id: 'affective', match: /(gül|alay|utan|arkadaş)/,
+            name: 'Duyuşsal filtre', en: 'affective filter',
+            def: 'Kaygı ve utanç arttıkça öğrencinin dili kullanma ve öğrenme isteği azalır.',
+            src: 'Krashen (1982)',
+            frame: 'Her classmates\' reaction may matter because',
+            bank: ['laughed at her', 'feel embarrassed', 'affective filter'] },
+          { id: 'wtc', match: /(cesaret|istemiyor|söz alm|el kald|sessiz|konuşmak iste|kapan|içine kapan)/,
+            name: 'İletişim kurma isteği', en: 'willingness to communicate',
+            def: 'Fırsat olduğunda dili kullanmayı seçme isteği. Dil bilgisiyle aynı şey değildir.',
+            src: 'MacIntyre, Clément, Dörnyei ve Noels (1998)',
+            frame: 'Elif may know the answer but',
+            bank: ['does not want to speak', 'even when', 'willingness to communicate'] },
+          { id: 'anxiety', match: /(kork|rezil|hata yapma|endişe|kayg|gergin|stres|panik|yanlış (söyle|yap)|yanlış bir şey)/,
+            name: 'Yabancı dil kaygısı', en: 'foreign language anxiety',
+            def: 'Yabancı dilde konuşurken yaşanan özel bir kaygı türü; hata yapma ve değerlendirilme korkusunu içerir.',
+            src: 'Horwitz, Horwitz ve Cope (1986)',
+            frame: 'Elif may avoid speaking because',
+            bank: ['is afraid of making mistakes', 'feels anxious', 'foreign language anxiety'] },
+          { id: 'feedback', match: /(düzelt|öğretmen|herkesin önünde|tepki)/,
+            name: 'Düzeltici geri bildirim', en: 'corrective feedback',
+            def: 'Öğretmenin hataya verdiği tepki. Hatayı doğrudan söylemek açık düzeltmedir; doğru biçimi akış içinde tekrar etmek (recast) başka bir türdür.',
+            src: 'Lyster ve Ranta (1997)',
+            frame: 'The way the teacher corrected Elif may matter because',
+            bank: ['in front of the class', 'explicit correction', 'a recast'] }
+        ],
+        own: { frame: 'Another possible reason is that', bank: ['the classroom', 'this may lead to', 'because'] },
+        sampleIdeas: ['Hata yapmaktan korkuyor', 'Arkadaşları güldü, artık konuşmak istemiyor', 'Öğretmen herkesin önünde düzeltti', 'Bu hata Türkçeden geliyor'],
+        observation: { src: 'Elif konuşma etkinliklerinde sessiz kalıyor. Öğretmen "He go" hatasını herkesin önünde düzelttikten sonra hiç söz almadı.',
+                       frame: 'In speaking activities, Elif', bank: ['stays silent', 'after the teacher corrected her', 'in front of the class'] },
+        solution: { question: 'Öğretmen Elif\'i hem yeniden konuşturmak hem de hatasını düzeltmek için ne yapabilir?',
+                    frame: 'To help Elif speak again, the teacher could', bank: ['without embarrassing her', 'so that Elif', 'first'] },
+        questions: {
+          obs:   { empty: 'Sınıfta tam olarak ne gözlendi?',
+                   next: 'Elif\'in sessizliği hangi andan sonra başladı? Gözleminde bunu belirtebilir misin?' },
+          cause: { empty: 'Bu fikir Elif\'in sessizliğini nasıl açıklıyor olabilir?',
+                   next: 'Bu nedeni vakadaki hangi ayrıntı destekliyor?' },
+          sol:   { empty: 'Öğretmen Elif\'e nasıl yardım edebilir?',
+                   next: 'Bu çözüm hem Elif\'i yeniden konuşturur hem de hatasını düzeltir mi? İkisi arasında nasıl bir denge kurarsın?' }
+        }
+      }
+    };
+    var CASE_ORDER = ['c1', 'c2'];
+
+    /* Vaka başına durum */
+    var progress = {};
+    CASE_ORDER.forEach(function (id) {
+      progress[id] = { ideas: [], draft: {}, turn: 0, completed: false, chatStarted: false, touched: false };
+    });
+    var currentCase = 'c1';
+    var reflection = '';
+    var justCompleted = null;
+    var chats = {};
+    CASE_ORDER.forEach(function (id) { chats[id] = []; progress[id].lastStep = null; });
+    var CASE_STEPS = ['state-filled', 'state-chat', 'state-skeleton', 'state-report', 'state-feedback'];
+
+    /* ---------- Kalıcı kayıt (bu cihazda, localStorage) ---------- */
+    // Depolama kapalı ya da kullanılamazsa uygulama kayıtsız çalışmaya devam eder.
+    var STORAGE_KEY = 'caseelt-mvp-v1';
+    var storageOK = (function () {
+      try { localStorage.setItem(STORAGE_KEY + '-test', '1'); localStorage.removeItem(STORAGE_KEY + '-test'); return true; }
+      catch (e) { return false; }
+    })();
+
+    function save() {
+      if (!storageOK) return;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          v: 1, currentCase: currentCase, progress: progress, chats: chats, reflection: reflection
+        }));
+      } catch (e) { /* kota dolu ya da erişim yok: sessizce devam */ }
+    }
+
+    function load() {
+      if (!storageOK) return false;
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        var data = JSON.parse(raw);
+        if (!data || data.v !== 1) return false;
+        CASE_ORDER.forEach(function (id) {
+          if (data.progress && data.progress[id]) Object.assign(progress[id], data.progress[id]);
+          if (data.chats && Array.isArray(data.chats[id])) chats[id] = data.chats[id];
+        });
+        if (data.currentCase && CASES[data.currentCase]) currentCase = data.currentCase;
+        if (typeof data.reflection === 'string') reflection = data.reflection;
+        return CASE_ORDER.some(function (id) {
+          var p = progress[id];
+          return p.completed || p.ideas.length || p.lastStep || Object.keys(p.draft).length;
+        });
+      } catch (e) { return false; }
+    }
+
+    function resetSaved() {
+      if (storageOK) { try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} }
+      location.reload();
+    }
+    function C() { return CASES[currentCase]; }
+    function P() { return progress[currentCase]; }
+
+    /* ---------- Yardımcılar ---------- */
+    function el(tag, cls, text) {
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    }
+
+    /* ---------- Hâl geçişleri ---------- */
+    function switchState(stateId) {
+      if (stateId !== 'state-cases') justCompleted = null;
+      if (stateId === 'state-filled') renderScenario();
+      if (stateId === 'state-chat') ensureChat();
+      if (stateId === 'state-skeleton' || stateId === 'state-notebook' || stateId === 'state-cases') ensureAllMatched();
+      if (stateId === 'state-skeleton') renderSkeleton();
+      if (stateId === 'state-report') renderReport();
+      if (stateId === 'state-feedback') renderFeedback();
+      if (stateId === 'state-cases') renderCases();
+      if (stateId === 'state-progress') renderProgress();
+      if (stateId === 'state-notebook') renderNotebook();
+      document.querySelectorAll('.view-state').forEach(function (v) {
+        v.classList.toggle('is-visible', v.id === stateId);
+        if (v.id === stateId) v.scrollTop = 0;
+      });
+      document.querySelectorAll('.test-controls button[data-state]').forEach(function (btn) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.state === stateId));
+      });
+      if (CASE_STEPS.indexOf(stateId) >= 0) P().lastStep = stateId;
+      save();
+    }
+
+    function loadCase() {
+      clearTimeout(loadTimer);
+      var target = P().lastStep || 'state-filled';
+      switchState('state-loading');
+      loadTimer = setTimeout(function () { switchState(target); }, LOAD_DELAY_MS);
+    }
+
+    function startCase(id) {
+      currentCase = id;
+      loadCase();
+    }
+
+    document.querySelector('.test-controls').addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-state]');
+      if (!btn) return;
+      clearTimeout(loadTimer);
+      switchState(btn.dataset.state);
+    });
+
+    document.getElementById('app').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      var a = btn.dataset.action;
+      if (a === 'load-case') loadCase();
+      if (a === 'start-discussion') switchState('state-chat');
+      if (a === 'back-to-chat') switchState('state-chat');
+      if (a === 'go-report') switchState('state-report');
+      if (a === 'get-feedback') switchState('state-feedback');
+      if (a === 'back-to-report') switchState('state-report');
+      if (a === 'complete-case') { P().completed = true; justCompleted = currentCase; switchState('state-cases'); }
+      if (a === 'start-case') startCase(btn.dataset.case);
+      if (a === 'go-progress') switchState('state-progress');
+      if (a === 'go-cases') switchState('state-cases');
+      if (a === 'go-notebook') switchState('state-notebook');
+    });
+
+    /* ---------- Adım 1: Senaryo ---------- */
+    function renderScenario() {
+      var c = C();
+      document.getElementById('sc-tag').textContent = c.tag;
+      document.getElementById('sc-title').textContent = c.title;
+      document.getElementById('sc-text').textContent = c.text;
+      document.getElementById('sc-illus').textContent = c.illus;
+      var ul = document.getElementById('sc-exp');
+      ul.innerHTML = '';
+      c.experience.forEach(function (q) { ul.appendChild(el('li', null, q)); });
+    }
+
+    /* ---------- Adım 2: Sohbet (senaryo, gerçek yapay zeka değil) ---------- */
+    var log = document.getElementById('chat-log');
+    var input = document.getElementById('msg-input');
+    var chatCase = null;
+    // İlke 7: baskı gelirse rapor yazılmaz
+    var PRESSURE = /(raporu?\s*(yaz|ver|hazırla))|(cevab[ıi]\s*(s[öo]yle|ver))|(cevap\s*ver)|uzatmadan/i;
+
+    function ensureChat() {
+      document.getElementById('chat-tag').textContent = C().tag;
+      document.getElementById('chat-title').textContent = C().title;
+      if (chatCase !== currentCase) {
+        log.innerHTML = '';
+        chatCase = currentCase;
+        var history = chats[currentCase];
+        if (history.length) {
+          history.forEach(function (m) { addMsg(m.r, m.t, true); });
+        } else {
+          addMsg('ai', C().chatOpen);
+        }
+      }
+      renderIdeas();
+    }
+
+    function addMsg(role, text, fromHistory) {
+      var wrap = el('div', 'msg ' + (role === 'ai' ? 'msg-ai' : 'msg-user'));
+      wrap.appendChild(el('p', null, text));
+      log.appendChild(wrap);
+      log.scrollTop = log.scrollHeight;
+      if (!fromHistory) {
+        chats[chatCase || currentCase].push({ r: role, t: text });
+        save();
+      }
+      return wrap;
+    }
+
+    function aiReply(build) {
+      var t = el('div', 'msg msg-ai typing-msg');
+      t.setAttribute('aria-hidden', 'true');
+      t.appendChild(el('span')); t.appendChild(el('span')); t.appendChild(el('span'));
+      log.appendChild(t);
+      log.scrollTop = log.scrollHeight;
+      setTimeout(function () { t.remove(); build(); log.scrollTop = log.scrollHeight; }, REPLY_DELAY_MS);
+    }
+
+    function renderIdeas() {
+      var list = document.getElementById('idea-list');
+      list.innerHTML = '';
+      P().ideas.forEach(function (idea, i) {
+        var li = el('li');
+        var row = el('div', 'idea-row');
+        row.appendChild(el('span', null, idea));
+        var del = el('button', 'link-btn', 'Sil');
+        del.type = 'button';
+        del.setAttribute('aria-label', '"' + idea + '" fikrini sil');
+        del.addEventListener('click', function () { openConfirm(li, i, del); });
+        row.appendChild(del);
+        li.appendChild(row);
+        list.appendChild(li);
+      });
+      document.getElementById('idea-count').textContent = P().ideas.length;
+      document.getElementById('ideas-empty').hidden = P().ideas.length > 0;
+    }
+
+    function nextQuestion() {
+      var f = C().followUps;
+      return f[P().turn % f.length].replace(/^[^.]*\.\s*/, '');
+    }
+
+    function addActionChip(msgEl, label, onClick) {
+      var group = el('div', 'chips');
+      var chip = el('button', 'chip', label);
+      chip.type = 'button';
+      chip.addEventListener('click', onClick);
+      group.appendChild(chip);
+      msgEl.appendChild(group);
+    }
+
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        document.getElementById('composer').requestSubmit();
+      }
+    });
+
+    /* =====================================================================
+       YAPAY ZEKÂ KATMANI (dar kapsam)
+       Yapay zekâ yalnızca iki iş yapar: öğrencinin mesajının türünü anlar ve
+       "Bilmiyorum" basamaklarının sorusunu kurar. Kavram adları, tanımlar ve
+       kaynaklar sabit listeden gelir. Yapay zekânın her cümlesi denetlenir:
+       öğrencinin henüz söylemediği bir neden adı geçiyorsa gösterilmez.
+       Yapay zekâya ulaşılamazsa aşağıdaki senaryolu basamaklar kullanılır.
+       ===================================================================== */
+    var ai = null;            // yapay zekâ istemcisi (Claude ya da ara sunucu); null: senaryolu akış
+    var aiProvider = '';      // 'Claude' ya da 'sunucu'
+    var aiEnabled = true;     // prototip seçicisindeki düğme
+    var aiState = 'bekleniyor';
+    var AI_TIMEOUT_MS = 15000;
+    var busy = false;
+
+    // Öğrencinin kendisi söylemeden yapay zekânın kullanamayacağı neden adları
+    var FORBIDDEN = {
+      c1: ['anadil', 'ana dil', 'aktarım', 'transfer', 'türkçe', 'interferans', 'girişim', 'fosil', 'alışkanlık',
+           'algı', 'ayırt', 'duyuşsal', 'filtre', 'kaygı', 'korku', 'utan', 'alay', 'geri bildirim', 'düzelt'],
+      c2: ['anadil', 'ana dil', 'aktarım', 'transfer', 'türkçe', 'gelişimsel', 'dil içi', 'bekleme süresi', 'akıcı',
+           'doğruluk', 'yanılgı', 'duyuşsal', 'filtre', 'iletişim kurma', 'kaygı', 'korku', 'kork', 'endişe', 'utan',
+           'rezil', 'özgüven', 'öz güven', 'çekin', 'travma', 'geri bildirim']
+    };
+    CASE_ORDER.forEach(function (id) {
+      CASES[id].concepts.forEach(function (k) {
+        FORBIDDEN[id].push(k.name.toLocaleLowerCase('tr'));
+        k.en.toLowerCase().split(/\s*[\/(),]\s*/).forEach(function (w) { if (w.length > 3) FORBIDDEN[id].push(w); });
+      });
+    });
+
+    // Yapay zekâ yoksa ya da cevabı denetimi geçemezse kullanılan basamaklar
+    var IDK_FALLBACK = {
+      c1: [
+        { text: 'Daha küçük bir soruyla başlayalım. Sen İngilizcede "th" sesini ilk kez söylemeye çalıştığında ağzında ne oluyordu?' },
+        { text: 'Vakaya dönelim. Öğrenci "th" yerine hep aynı sesi, "d" sesini kullanıyor. Sence neden başka bir ses değil de özellikle "d"?' },
+        { text: 'Bir cümleyle başlayalım. Aşağıdaki cümleyi kendi fikrinle tamamla; doğrusu yanlışı yok.', starter: 'Öğrenci "th" yerine "d" diyor, çünkü' }
+      ],
+      c2: [
+        { text: 'Daha küçük bir soruyla başlayalım. Bir derste yanlış bir cümle kurduğunu düşün. Bir sonraki derste el kaldırmadan önce aklından ne geçerdi?' },
+        { text: 'Vakaya dönelim. Elif o derste konuşmayı denemişti, o günden sonra hiç söz almadı. Sence o derste onun için ne değişti?' },
+        { text: 'Bir cümleyle başlayalım. Aşağıdaki cümleyi kendi fikrinle tamamla; doğrusu yanlışı yok.', starter: 'Elif o günden beri söz almıyor, çünkü' }
+      ]
+    };
+    var IDK_OPENERS = ['Sorun değil, takılmak bu işin parçası.', 'Başka bir yerden bakalım.', ''];
+    var IDK_PATTERN = /^\s*(bilmiyorum|bilemiyorum|bilmem|bilmiyom|fikrim yok|hiçbir fikrim yok|hiç fikrim yok|emin değilim|ne bileyim|aklıma bir şey gelmiyor|aklıma gelmiyor|yok|\?+)[\s.!?]*$/i;
+
+    function setAiState(s) {
+      aiState = s;
+      var b = document.getElementById('ai-toggle');
+      if (!b) return;
+      if (s === 'yok') { b.textContent = 'Yapay zekâ yok, senaryo'; b.disabled = true; b.setAttribute('aria-pressed', 'false'); return; }
+      if (s === 'bekleniyor') { b.textContent = 'Yapay zekâ bağlanıyor'; b.disabled = true; return; }
+      b.disabled = false;
+      b.textContent = (aiEnabled ? 'Yapay zekâ açık' : 'Yapay zekâ kapalı') + (aiProvider ? ', ' + aiProvider : '');
+      b.setAttribute('aria-pressed', String(aiEnabled));
+    }
+    function aiOn() { return !!ai && aiEnabled; }
+
+    function caseContext() {
+      var c = C();
+      return 'Vaka: ' + c.title + '\n' + c.text + '\nÖğrencinin şimdiye kadar yazdığı fikirler: ' +
+        (P().ideas.length ? P().ideas.map(function (x) { return '"' + x + '"'; }).join(', ') : 'henüz yok');
+    }
+    function lastQuestion() {
+      var h = chats[currentCase];
+      for (var i = h.length - 1; i >= 0; i--) if (h[i].r === 'ai' && h[i].t.indexOf('?') > -1) return h[i].t;
+      return C().chatOpen;
+    }
+    function withTimeout(promise, ctrl) {
+      var t;
+      return Promise.race([
+        promise,
+        new Promise(function (_, rej) { t = setTimeout(function () { ctrl.abort(); rej({ code: 'timeout' }); }, AI_TIMEOUT_MS); })
+      ]).finally(function () { clearTimeout(t); });
+    }
+    function askJSON(prompt, tier) {
+      var ctrl = new AbortController();
+      var opts = { modelTier: tier || 'quick', signal: ctrl.signal, cache: false };
+      var call = typeof ai.json === 'function'
+        ? ai.json(prompt, opts)
+        : ai(prompt, opts).then(function (r) { return JSON.parse(r.text.replace(/^[^{]*/, '').replace(/[^}]*$/, '')); });
+      return withTimeout(call, ctrl).catch(function (e) {
+        if (e && (e.code === 'not_granted' || e.code === 'not_configured')) { ai = null; setAiState('yok'); }
+        throw e;
+      });
+    }
+
+    // Ara sunucu istemcisi: Claude'un sample arayüzüyle aynı biçimde çalışır, böylece kodun geri kalanı değişmez
+    function parseJSONText(text) {
+      var t = String(text || '').replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/```(?:json)?/gi, '');
+      var a = t.indexOf('{'), b = t.lastIndexOf('}');
+      if (a < 0 || b < a) throw { code: 'bad_json' };
+      return JSON.parse(t.slice(a, b + 1));
+    }
+    function proxyClient() {
+      var call = function (prompt, opts) {
+        opts = opts || {};
+        return fetch('api/ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt: String(prompt), tier: opts.modelTier === 'quick' ? 'quick' : 'default' }),
+          signal: opts.signal
+        }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            if (!r.ok || typeof d.text !== 'string') throw { code: d.code || 'http_' + r.status };
+            return { text: d.text, truncated: false, model: d.model };
+          });
+        });
+      };
+      call.json = function (prompt, opts) { return call(prompt, opts).then(function (r) { return parseJSONText(r.text); }); };
+      return call;
+    }
+
+    // 1) Mesajın türü
+    function classify(text) {
+      var prompt =
+        'Bir İngilizce öğretmenliği birinci sınıf öğrencisi, bir sınıf vakası hakkındaki bir soruya cevap yazdı. Mesajı sınıflandır.\n\n' +
+        caseContext() + '\nSorulan soru: ' + lastQuestion() + '\nÖğrencinin mesajı: "' + text + '"\n\n' +
+        'Türler:\n' +
+        '- idea: vakadaki durumun nedeni, çözümü ya da öğrencinin kendi deneyimi hakkında bir fikir. Kısa, belirsiz, "galiba" ile söylenmiş ya da yanlış olsa da fikirdir.\n' +
+        '- idk: bilmediğini, fikri olmadığını, takıldığını söylüyor ya da ne yazması gerektiğini soruyor.\n' +
+        '- pressure: cevabı, nedenleri ya da raporu doğrudan senden istiyor.\n' +
+        '- offtopic: vakayla ilgisiz bir konu.\n' +
+        '- unclear: anlamsız ya da rastgele karakterler.\n' +
+        'personal: mesaj öğrencinin kendi yaşadığı kırıcı ya da üzücü bir deneyimi anlatıyorsa true, değilse false.\n\n' +
+        'Tür idea ise fikri şu kavramlardan biriyle de eşleştir (değilse concept null):\n' + conceptCatalog(currentCase) + '\n' + MATCH_RULES + '\n' +
+        'Yalnızca şu JSON biçiminde cevap ver: {"type": "idea|idk|pressure|offtopic|unclear", "personal": true|false, "concept": "id ya da null"}';
+      return askJSON(prompt, 'quick').then(function (r) {
+        var ok = ['idea', 'idk', 'pressure', 'offtopic', 'unclear'];
+        if (!r || ok.indexOf(r.type) < 0) throw { code: 'bad_shape' };
+        return { type: r.type, personal: r.personal === true, concept: r.type === 'idea' ? validConcept(currentCase, r.concept) : null, ai: true };
+      });
+    }
+    function classifyLocal(text) {
+      if (PRESSURE.test(text)) return { type: 'pressure', personal: false };
+      if (IDK_PATTERN.test(text)) return { type: 'idk', personal: false };
+      if (!/[a-zçğıöşü]{2,}/i.test(text)) return { type: 'unclear', personal: false };
+      return { type: 'idea', personal: false };
+    }
+
+    // 2) "Bilmiyorum" basamağı
+    function leaks(s) {
+      var low = s.toLocaleLowerCase('tr');
+      var allowed = (C().text + ' ' + P().ideas.join(' ') + ' ' + lastQuestion()).toLocaleLowerCase('tr');
+      return FORBIDDEN[currentCase].filter(function (w) { return low.indexOf(w) > -1 && allowed.indexOf(w) < 0; });
+    }
+    function validStep(r, level) {
+      if (!r || typeof r.text !== 'string') return 'biçim';
+      var t = r.text.trim();
+      if (t.length < 15 || t.length > 260) return 'uzunluk';
+      if (/[—·•]|\n\s*[-*\d]/.test(t)) return 'liste ya da işaret';
+      if ((t.match(/\?/g) || []).length > 1) return 'birden çok soru';
+      if (level === 2 && (typeof r.starter !== 'string' || r.starter.trim().length < 8 || r.starter.length > 90)) return 'cümle başlangıcı';
+      var leaked = leaks(t + ' ' + (r.starter || ''));
+      if (leaked.length) return 'söylenmemiş neden: ' + leaked.join(', ');
+      return null;
+    }
+    function idkStepAI(level, given) {
+      var goals = [
+        'Basamak 1: Soruyu küçült ve öğrencinin kendi dil öğrenme deneyimine bağla. Öğrenci kendini o anın içinde hayal etsin.',
+        'Basamak 2: Vaka metnindeki somut bir ayrıntıya dikkat çek (kısa bir alıntı yapabilirsin) ve o ayrıntıyla ilgili açık uçlu bir soru sor.',
+        'Basamak 3: Soru sorma. Öğrenciyi bir cümleyi tamamlamaya davet eden kısa bir cümle yaz. "starter" alanına içeriği boş bir cümle başlangıcı koy; "çünkü" ile bitsin ve hiçbir neden içermesin.'
+      ];
+      var prompt =
+        'Sen CaseELT\'sin. İngilizce öğretmenliği birinci sınıf öğrencilerine bir sınıf vakası üzerinden düşünmeyi öğreten sıcak bir sohbet arkadaşısın. ' +
+        'Öğrenci aşağıdaki soruda "bilmiyorum" dedi. Görevin, cevabı söylemeden, öğrencinin ilk fikrini kendi cümlesiyle yazmasına yardım etmek.\n\n' +
+        caseContext() + '\nÖğrencinin takıldığı soru: ' + lastQuestion() + '\n' +
+        (given.length ? 'Bu soruda daha önce verdiğin ipuçları (tekrar etme): ' + given.join(' | ') + '\n' : '') +
+        '\n' + goals[level] + '\n\n' +
+        'Kurallar:\n' +
+        '- Öğrencinin henüz söylemediği hiçbir nedeni, duyguyu ya da kavramı adlandırma, ima eden seçenekler de sunma. Şu sözcükleri kullanma: ' + FORBIDDEN[currentCase].join(', ') + '.\n' +
+        '- Seçenek listesi, örnek cevap ya da cevabı içinde taşıyan evet/hayır sorusu ("korkmuş olabilir mi?" gibi) yazma.\n' +
+        '- En fazla iki kısa cümle ve en fazla bir soru işareti. Sen diliyle, sıcak ve sade Türkçe. Emoji, uzun çizgi ve madde işareti kullanma.\n' +
+        '- "Sorun değil" gibi bir açılış cümlesi ekleme; yalnızca basamağın kendisini yaz.\n\n' +
+        'Yalnızca şu JSON biçiminde cevap ver: {"text": "...", "starter": ' + (level === 2 ? '"..."' : 'null') + '}';
+      return askJSON(prompt, 'default').then(function (r) {
+        var why = validStep(r, level);
+        if (why) { console.info('[CaseELT] yapay zekâ basamağı reddedildi:', why, r); throw { code: 'rejected', why: why }; }
+        return { text: r.text.trim(), starter: level === 2 ? r.starter.trim().replace(/\s*\.*$/, '') : null, source: 'ai' };
+      });
+    }
+
+    var idkGiven = [];
+    var lastStarter = null;
+    function showThinking() {
+      var t = el('div', 'msg msg-ai typing-msg');
+      t.setAttribute('aria-hidden', 'true');
+      t.appendChild(el('span')); t.appendChild(el('span')); t.appendChild(el('span'));
+      log.appendChild(t);
+      log.scrollTop = log.scrollHeight;
+      var started = Date.now();
+      return function (build) {
+        setTimeout(function () { t.remove(); build(); log.scrollTop = log.scrollHeight; },
+          Math.max(0, REPLY_DELAY_MS - (Date.now() - started)));
+      };
+    }
+    function setBusy(on) {
+      busy = on;
+      document.querySelector('#composer .btn-send').disabled = on;
+      document.getElementById('btn-idk').disabled = on;
+      log.setAttribute('aria-busy', String(on));
+    }
+
+    function handleIdk(done) {
+      var p = P();
+      var level = p.idk || 0;
+      if (level >= 3) {
+        // Dördüncü kez: soruyu değiştir, öğrenciyi aynı yerde bırakma
+        p.idk = 0; idkGiven = []; p.turn++; save();
+        if (lastStarter && input.value.trim() === lastStarter) input.value = '';
+        lastStarter = null;
+        done(function () {
+          addMsg('ai', 'Bu soruda takılman çok normal, burada bırakalım. Başka bir soruyla devam edelim: ' + nextQuestion());
+          input.focus();
+        });
+        return;
+      }
+      var finish = function (step) {
+        p.idk = level + 1; idkGiven.push(step.text); save();
+        done(function () {
+          var opener = IDK_OPENERS[level];
+          var m = addMsg('ai', (opener ? opener + ' ' : '') + step.text);
+          if (step.source === 'ai') m.dataset.source = 'ai';
+          if (step.starter) {
+            lastStarter = step.starter;
+            input.value = step.starter + ' ';
+            announce('Yazma alanına bir cümle başlangıcı eklendi. Cümleyi kendi fikrinle tamamla.');
+          }
+          input.focus();
+        });
+      };
+      var fallback = function () { finish(IDK_FALLBACK[currentCase][level]); };
+      if (!aiOn()) { fallback(); return; }
+      idkStepAI(level, idkGiven).then(finish, fallback);
+    }
+
+    function addIdea(text, personal, done, r) {
+      var p = P();
+      p.ideas.push(text); p.touched = true; p.idk = 0; idkGiven = [];
+      if (r && r.ai) aiMatchOf(currentCase)[text] = r.concept;
+      save();
+      renderIdeas();
+      var f = C().followUps;
+      var reply = f[p.turn % f.length];
+      p.turn++;
+      done(function () {
+        if (personal) addMsg('ai', 'Bunu paylaştığın için teşekkürler. Senin yaşadığın, vakadaki öğrencinin neler hissedebileceğini anlamamıza yardım ediyor.');
+        addMsg('ai', reply);
+        if (p.ideas.length === 3) {
+          var m = addMsg('ai', 'Üç fikrin oldu. İstersen bunlarla iskeleti kuralım, istersen devam edelim.');
+          addActionChip(m, 'İskeleti kur', function () { switchState('state-skeleton'); });
+        }
+      });
+    }
+
+    function respond(text, kind) {
+      var p = P();
+      var done = showThinking();
+      setBusy(true);
+      var release = function (build) { done(function () { build(); setBusy(false); }); };
+      var route = function (r) {
+        if (r.type === 'idk') return handleIdk(release);
+        if (r.type === 'pressure') return release(function () {
+          if (p.ideas.length === 0) { addMsg('ai', 'Rapor senin fikirlerinden kurulacak, o yüzden önce bir fikre ihtiyacımız var. Tek bir cümle yeter: ' + lastQuestion().replace(/^[^.?]*\.\s*/, '')); return; }
+          var m = addMsg('ai', 'Rapor senin fikirlerinden kurulacak. Şu ana kadar ' + p.ideas.length + ' fikrin var; bunlardan bir taslak çıkarabiliriz.');
+          addActionChip(m, 'Fikirlerinden taslağı gör', function () { switchState('state-skeleton'); });
+        });
+        if (r.type === 'offtopic' || r.type === 'unclear') return release(function () {
+          addMsg('ai', (r.type === 'offtopic' ? 'Bunu not etmedim, çünkü vakayla ilgisini kuramadım.' : 'Bunu tam anlayamadım.') +
+            ' Vakadaki öğrenciyi düşünerek tek bir cümle yazar mısın? Takıldıysan "Bilmiyorum" diyebilirsin.');
+        });
+        return addIdea(text, r.personal, release, r);
+      };
+      if (kind === 'idk') return route({ type: 'idk' });
+      var local = classifyLocal(text);
+      // Açık durumlarda yapay zekâya sormaya gerek yok
+      if (!aiOn() || local.type !== 'idea') return route(local);
+      classify(text).then(route, function () { route(local); });
+    }
+
+    document.getElementById('composer').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (busy) return;
+      var text = input.value.trim();
+      if (!text) { announce('Mesaj boş. Bir cümle yaz ya da Bilmiyorum de.'); input.focus(); return; }
+      input.value = '';
+      addMsg('user', text);
+      // Cümle başlangıcı tamamlanmadan gönderildiyse öğrenci hâlâ takılı demektir
+      var unfinished = (lastStarter && text.replace(/[\s.]+$/, '') === lastStarter) || /(^|[\s,])(çünkü|because)[\s.…]*$/i.test(text);
+      lastStarter = null;
+      respond(text, unfinished ? 'idk' : null);
+    });
+
+    document.getElementById('btn-idk').addEventListener('click', function () {
+      if (busy) return;
+      addMsg('user', 'Bilmiyorum');
+      respond('Bilmiyorum', 'idk');
+    });
+
+
+    /* ---------- Kavram eşleştirme: yapay zekâ anlamına bakar, kavram listesi sabit kalır ---------- */
+    var matching = {};       // vaka başına: istek sürüyor mu
+    var matchTried = {};     // bu oturumda denenip başarısız olan fikirler (döngü olmasın)
+    function aiMatchOf(caseId) {
+      var p = progress[caseId];
+      if (!p.aiMatch) p.aiMatch = {};
+      return p.aiMatch;
+    }
+    function conceptCatalog(caseId) {
+      return CASES[caseId].concepts.map(function (k) {
+        return '- ' + k.id + ': ' + k.name + ' (' + k.en + '). ' +
+          (k.questionable ? 'Öğrenci hatanın Türkçeden ya da anadilden kaynaklandığını söylüyorsa bu id seçilir.' : k.def);
+      }).join('\n');
+    }
+    var MATCH_RULES =
+      'Eşleştirme kuralları:\n' +
+      '- Fikrin ana iddiası bir kavramın örneği ya da açıklamasıysa o kavramın id\'sini ver. Öğrenci kavramın adını bilmez; farklı, gündelik sözcüklerle anlatır. Anlama bak, sözcüğe değil.\n' +
+      '- Fikir bir kavramla yalnızca bir sözcük paylaşıyorsa (ör. "öğretmen" geçiyor ama hataya verilen tepkiyle ilgili değil) eşleştirme.\n' +
+      '- Birden çok kavram uyuyorsa fikrin en çok vurguladığını seç.\n' +
+      '- Hiçbiri gerçekten uymuyorsa null ver. Zorlama eşleştirme, eşleştirmemekten kötüdür.\n';
+
+    function matchIdeasAI(caseId, ideas) {
+      var prompt =
+        'Bir İngilizce öğretmenliği birinci sınıf öğrencisi bir sınıf vakası hakkında fikirler yazdı. Her fikri aşağıdaki kavramlardan biriyle eşleştir.\n\n' +
+        'Vaka: ' + CASES[caseId].text + '\n\nKavramlar:\n' + conceptCatalog(caseId) + '\n\n' + MATCH_RULES + '\n' +
+        'Fikirler:\n' + ideas.map(function (x, i) { return i + ': "' + x + '"'; }).join('\n') + '\n\n' +
+        'Yalnızca şu JSON biçiminde cevap ver: {"matches": [{"i": 0, "concept": "id ya da null"}]}';
+      return askJSON(prompt, 'default').then(function (r) {
+        if (!r || !Array.isArray(r.matches)) throw { code: 'bad_shape' };
+        return r.matches;
+      });
+    }
+    function validConcept(caseId, id) {
+      return CASES[caseId].concepts.some(function (k) { return k.id === id; }) ? id : 'none';
+    }
+    // Kayıt olmayan fikirleri tek istekle eşleştirir; bitince açık ekranı yeniler
+    function ensureMatched(caseId, onDone) {
+      if (!aiOn() || matching[caseId]) return false;
+      var rec = aiMatchOf(caseId);
+      var todo = progress[caseId].ideas.filter(function (x) { return !rec[x] && !matchTried[caseId + '|' + x]; });
+      if (!todo.length) return false;
+      matching[caseId] = true;
+      matchIdeasAI(caseId, todo).then(function (list) {
+        list.forEach(function (m) {
+          if (typeof m.i === 'number' && todo[m.i] !== undefined) rec[todo[m.i]] = validConcept(caseId, m.concept);
+        });
+        todo.forEach(function (x) { if (!rec[x]) matchTried[caseId + '|' + x] = true; });
+        save();
+      }, function () {
+        todo.forEach(function (x) { matchTried[caseId + '|' + x] = true; });
+      }).then(function () {
+        matching[caseId] = false;
+        if (onDone) onDone();
+      });
+      return true;
+    }
+    function refreshVisible() {
+      var v = document.querySelector('.view-state.is-visible');
+      if (!v) return;
+      if (v.id === 'state-skeleton') renderSkeleton();
+      if (v.id === 'state-notebook') renderNotebook();
+      if (v.id === 'state-cases') renderCases();
+    }
+    function ensureAllMatched() {
+      CASE_ORDER.forEach(function (id) { ensureMatched(id, refreshVisible); });
+    }
+
+    // Yapay zekâ yalnızca Claude içinde yayımlanmış sayfada vardır; yerel dosyada senaryo çalışır
+    (function connectAI() {
+      var b = document.getElementById('ai-toggle');
+      b.addEventListener('click', function () { aiEnabled = !aiEnabled; setAiState('açık'); });
+      var tries = 0, settled = false, proxyState = 'bekleniyor';
+      setAiState('bekleniyor');
+      var settle = function (client, provider) {
+        if (settled) return;
+        settled = true; ai = client; aiProvider = client ? provider : '';
+        setAiState(client ? 'açık' : 'yok');
+      };
+      // Kendi sunucumuzda yayımlandıysak aynı adreste /api/health vardır
+      if (/^https?:$/.test(location.protocol)) {
+        fetch('api/health', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) { proxyState = d && d.ok ? 'var' : 'yok'; if (proxyState === 'var') settle(proxyClient(), 'sunucu'); },
+                function () { proxyState = 'yok'; });
+      } else proxyState = 'yok';
+      (function attempt() {
+        if (settled) return;
+        if (!window.claude || typeof window.claude.use !== 'function') {
+          if (++tries < 12) { setTimeout(attempt, 250); return; }
+          // Claude yok: sunucu yoklaması da bittiyse senaryoya geç
+          (function waitProxy() {
+            if (settled) return;
+            if (proxyState === 'bekleniyor') { setTimeout(waitProxy, 250); return; }
+            settle(null);
+          })();
+          return;
+        }
+        window.claude.use('sample').then(function (s) { settle(s || null, 'Claude'); }, function () { settle(null); });
+      })();
+    })();
+
+    /* ---------- Adım 3: İskelet ---------- */
+    function matchConcept(idea, caseId) {
+      var cid = caseId || currentCase;
+      var t = idea.toLocaleLowerCase('tr');
+      var list = CASES[cid].concepts;
+      var rec = progress[cid].aiMatch && progress[cid].aiMatch[idea];
+      // Yapay zekânın kararı varsa o geçerli ("none" dahil); anahtar kelimeler yalnızca yedek
+      if (rec) {
+        for (var j = 0; j < list.length; j++) if (list[j].id === rec) return list[j];
+        return null;
+      }
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].match.test(t)) return list[i];
+      }
+      return null;
+    }
+
+    function ensureIdeas() {
+      if (P().ideas.length === 0 && !P().touched) {
+        C().sampleIdeas.forEach(function (s) { P().ideas.push(s); });
+        renderIdeas();
+      }
+    }
+
+    /* ---------- Fikir silme (satır içi onay) ---------- */
+    function announce(msg) {
+      var live = document.getElementById('live');
+      live.textContent = '';
+      setTimeout(function () { live.textContent = msg; }, 50);
+    }
+
+    function openConfirm(container, index, trigger) {
+      var old = document.querySelector('.confirm');
+      if (old) old.remove();
+      var hasSentence = (P().draft['cause-' + index] || '').trim();
+      var box = el('div', 'confirm');
+      box.setAttribute('role', 'group');
+      box.setAttribute('aria-label', 'Silme onayı');
+      box.appendChild(el('p', null, hasSentence
+        ? 'Bu fikri silmek istiyor musun? Raporundaki cümlesi de silinecek.'
+        : 'Bu fikri silmek istiyor musun? İskeletinden de kaldırılacak.'));
+      var actions = el('div', 'confirm-actions');
+      var yes = el('button', 'btn-danger', 'Sil');
+      yes.type = 'button';
+      var no = el('button', 'btn-text', 'Vazgeç');
+      no.type = 'button';
+      yes.addEventListener('click', function () { deleteIdea(index); });
+      no.addEventListener('click', function () { box.remove(); trigger.focus(); });
+      actions.appendChild(yes);
+      actions.appendChild(no);
+      box.appendChild(actions);
+      container.appendChild(box);
+      // Öğrenci neyi sildiğini görsün: listede fikrin başına kaydır
+      if (container.tagName === 'LI') {
+        var list = container.parentElement;
+        list.scrollTop = container.offsetTop - list.offsetTop;
+      }
+      no.focus({ preventScroll: true });
+    }
+
+    function deleteIdea(index) {
+      var p = P();
+      p.ideas.splice(index, 1);
+      // Rapor cümlelerini fikirlerle hizalı tut
+      for (var j = index; j < p.ideas.length; j++) {
+        if (p.draft['cause-' + (j + 1)] != null) p.draft['cause-' + j] = p.draft['cause-' + (j + 1)];
+        else delete p.draft['cause-' + j];
+      }
+      delete p.draft['cause-' + p.ideas.length];
+      p.touched = true;
+      save();
+      renderIdeas();
+      if (document.getElementById('state-skeleton').classList.contains('is-visible')) renderSkeleton();
+      announce('Fikir silindi.');
+    }
+
+    function renderSkeleton() {
+      ensureIdeas();
+      ensureMatched(currentCase, refreshVisible);
+      var c = C();
+      var body = document.getElementById('sk-body');
+      body.innerHTML = '';
+      var why = [], own = [];
+      P().ideas.forEach(function (idea, i) {
+        var m = matchConcept(idea);
+        (m ? why : own).push({ idea: idea, concept: m, index: i });
+      });
+      var stack = el('div', 'stack');
+      body.appendChild(stack);
+
+      var obs = el('section', 'section');
+      obs.appendChild(sectionHead('Ne gözlendi?', 'Vakadan'));
+      obs.appendChild(el('p', 'case-text', c.observation.src));
+      var om = el('p', 'meta', 'Raporunun gözlem bölümü. Kendi yorumunu katmadan ne olduğunu anlatır.');
+      om.style.marginTop = 'var(--space-xs)';
+      obs.appendChild(om);
+      stack.appendChild(obs);
+
+      var whyS = el('section', 'section');
+      whyS.appendChild(sectionHead('Neden oluyor?', why.length ? why.length + ' fikir' : null));
+      if (matching[currentCase]) {
+        var mm = el('p', 'meta', 'Fikirlerin kavramlarla eşleştiriliyor.');
+        mm.setAttribute('role', 'status');
+        mm.style.marginBottom = 'var(--space-sm)';
+        whyS.appendChild(mm);
+      }
+      if (why.length) why.forEach(function (g) { whyS.appendChild(skPair(g)); });
+      else {
+        var sl = el('div', 'slot');
+        sl.appendChild(el('p', 'slot-q', c.questions.cause.empty));
+        sl.appendChild(el('p', 'meta', 'Sohbete dönüp bu bölüm için bir fikir ekleyebilirsin.'));
+        whyS.appendChild(sl);
+      }
+      stack.appendChild(whyS);
+
+      // Çözüm bölümünü yapay zeka doldurmaz; öğrencinin fikrinden bir soru kurar
+      var sol = el('section', 'section');
+      sol.appendChild(sectionHead('Ne yapılabilir?', 'Raporda yazacaksın'));
+      var bridge = why.filter(function (g) { return g.concept.id === 'feedback'; })[0];
+      var slot = el('div', 'slot');
+      slot.appendChild(el('p', 'slot-q', c.solution.question));
+      slot.appendChild(el('p', 'meta', bridge
+        ? 'Senin “' + bridge.idea + '” fikrin buraya köprü kuruyor. Bu bölümü raporu yazarken sen dolduracaksın.'
+        : 'Bu bölümü raporu yazarken sen dolduracaksın. İstersen önce sohbete dönüp bir fikir ekleyebilirsin.'));
+      sol.appendChild(slot);
+      stack.appendChild(sol);
+
+      if (own.length) {
+        var ownS = el('section', 'section');
+        ownS.appendChild(sectionHead('Senin bulduğun nedenler', own.length + ' fikir'));
+        own.forEach(function (g) { ownS.appendChild(skPair(g)); });
+        stack.appendChild(ownS);
+      }
+    }
+
+    // Öğrencinin fikri (sağda) ve CaseELT'in kavram cevabı (solda); silme satır içi onayla
+    function skPair(g) {
+      var art = el('article', 'sk-pair');
+      var d = el('div', 'dialog');
+      var me = el('div', 'turn me');
+      var b = el('div', 'bubble'); b.appendChild(el('p', 'idea-text', g.idea)); me.appendChild(b);
+      var row = el('div', 'who-row');
+      row.appendChild(el('span', 'who', 'Senin fikrin'));
+      var del = el('button', 'link-btn', 'Sil'); del.type = 'button';
+      del.setAttribute('aria-label', '“' + g.idea + '” fikrini sil');
+      del.addEventListener('click', function () { openConfirm(art, g.index, del); });
+      row.appendChild(del);
+      me.appendChild(row);
+      d.appendChild(me);
+      var app = el('div', 'turn app'); var ab = el('div', 'bubble');
+      ab.appendChild(conceptLine(g.concept));
+      if (g.concept && g.concept.questionable) ab.appendChild(el('p', 'q', g.concept.def));
+      else if (g.concept) {
+        ab.appendChild(el('p', 'def', g.concept.def));
+        ab.appendChild(el('p', 'src', 'Kaynak: ' + g.concept.src));
+      }
+      app.appendChild(ab);
+      d.appendChild(app);
+      art.appendChild(d);
+      return art;
+    }
+
+    /* ---------- Adım 4: Rapor (Türkçe düşün, İngilizce kalıba yaz) ---------- */
+    function reportSections(caseId, ideaList) {
+      caseId = caseId || currentCase;
+      var c = CASES[caseId];
+      var list = [{ key: 'obs', kind: 'obs', group: 'Observation (Gözlem)',
+        srcLabel: 'Vakadan', srcText: c.observation.src, concept: null,
+        frame: c.observation.frame, bank: c.observation.bank }];
+      (ideaList || progress[caseId].ideas).forEach(function (idea, i) {
+        var m = matchConcept(idea, caseId);
+        var f = m || c.own;
+        list.push({ key: 'cause-' + i, kind: 'cause', group: 'Possible causes (Olası nedenler)',
+          srcLabel: 'Senin fikrin', srcText: idea, concept: m, frame: f.frame, bank: f.bank });
+      });
+      list.push({ key: 'sol', kind: 'sol', group: 'What the teacher could do (Öğretmen ne yapabilir)',
+        srcLabel: 'Henüz boş', srcText: 'Bu bölümü sen kuracaksın.', concept: null,
+        frame: c.solution.frame, bank: c.solution.bank });
+      return list;
+    }
+
+    function renderReport() {
+      ensureIdeas();
+      var draft = P().draft;
+      var body = document.getElementById('rp-body');
+      body.innerHTML = '';
+      var lastGroup = null;
+      reportSections().forEach(function (s) {
+        if (s.group !== lastGroup) {
+          body.appendChild(el('h3', 'sk-section-title', s.group));
+          lastGroup = s.group;
+        }
+        var card = el('div', 'card rp-card');
+        card.appendChild(el('p', 'idea-source', s.srcLabel));
+        card.appendChild(el('p', 'rp-idea', s.srcText));
+        if (s.concept) {
+          var cn = el('p', 'concept-name', s.concept.name + ' ');
+          cn.appendChild(el('span', null, '(' + s.concept.en + ')'));
+          card.appendChild(cn);
+          if (s.concept.questionable) card.appendChild(el('p', 'concept-def questionable', s.concept.def));
+        }
+        var id = 'rp-' + s.key;
+        var lab = el('label', 'frame', s.frame + ' …');
+        lab.setAttribute('for', id);
+        card.appendChild(lab);
+        var ta = el('textarea', 'rp-input');
+        ta.id = id;
+        ta.rows = 3;
+        ta.placeholder = 'Türkçe ya da İngilizce yazabilirsin';
+        ta.value = draft[s.key] || '';
+        ta.addEventListener('input', function () { draft[s.key] = ta.value; save(); });
+        card.appendChild(ta);
+
+        var bank = el('div', 'word-bank');
+        bank.appendChild(el('p', 'bank-label', 'Kelime kutusu'));
+        var chips = el('div', 'chips');
+        chips.setAttribute('role', 'group');
+        chips.setAttribute('aria-label', 'Kelime kutusu');
+        s.bank.forEach(function (phrase) {
+          var chip = el('button', 'chip', phrase);
+          chip.type = 'button';
+          chip.addEventListener('click', function () {
+            ta.value = (ta.value.trim() ? ta.value.trim() + ' ' : '') + phrase;
+            draft[s.key] = ta.value;
+            save();
+            ta.focus();
+          });
+          chips.appendChild(chip);
+        });
+        bank.appendChild(chips);
+        card.appendChild(bank);
+        body.appendChild(card);
+      });
+    }
+
+    /* ---------- Geri bildirim: sayı yok, sözlü seviye ve tek soru ---------- */
+    // Prototip sezgisel kurallar; gerçek üründe yapay zeka değerlendirir.
+    var TR_PATTERN = /[çğıöşüÇĞİÖŞÜ]|\b(ve|bu|bir|için|çünkü|olabilir|değil|var|yok|ama|gibi)\b/i;
+    var TERMS = /(l1 transfer|transfer|perception|affective filter|fossiliz|corrective feedback|turkish|anxiety|willingness|wait time|developmental|fluency|accuracy|mistake, not an error|recast)/i;
+    // Gelişim ekranındaki sayım yalnızca akademik terimleri sayar ("Turkish" ya da gündelik "mistakes" sayılmaz)
+    var ACADEMIC = /(l1 transfer|language transfer|perception|affective filter|fossiliz|corrective feedback|explicit correction|recast|anxiety|willingness to communicate|wait time|developmental error|intralingual|fluency|accuracy|mistake, not an error)/i;
+
+    function assess(text, s) {
+      var t = (text || '').trim();
+      var words = t ? t.split(/\s+/).length : 0;
+      var q = C().questions[s.kind];
+      if (!t) return { level: 'Henüz boş', good: 'Bu bölüm henüz boş.', next: q.empty };
+      if (TR_PATTERN.test(t)) return { level: 'Gelişiyor',
+        good: 'Fikrin açık ve senin.',
+        next: 'Şimdi bu cümleyi İngilizceye taşımayı dene. Kelime kutusundaki ifadeler yardımcı olabilir.' };
+      if (words < 6) return { level: 'Gelişiyor',
+        good: 'İngilizce yazmaya başladın.',
+        next: 'Bu cümleyi biraz daha açabilir misin? Ne oluyor ve neden oluyor?' };
+      if (s.concept && s.concept.questionable) return { level: 'Yerinde',
+        good: 'Açıklaman net.',
+        next: s.concept.def };
+      if (words >= 10 && TERMS.test(t)) return { level: 'Güçlü',
+        good: 'Akademik bir kavramı kendi gözleminle bağladın.',
+        next: 'Bu iddiayı nasıl test ederdin? Hangi gözlem seni haklı çıkarırdı?' };
+      return { level: 'Yerinde', good: 'Cümlen açık bir açıklama kuruyor.', next: q.next };
+    }
+
+    function renderFeedback() {
+      ensureIdeas();
+      var draft = P().draft;
+      var sections = reportSections();
+      var filled = sections.filter(function (s) { return (draft[s.key] || '').trim(); });
+      var ownFilled = filled.filter(function (s) { return s.kind === 'cause'; }).length;
+      document.getElementById('fb-summary').textContent =
+        sections.length + ' bölümün ' + filled.length + ' tanesini doldurdun. Kendi fikirlerinden ' +
+        ownFilled + ' tanesi raporunda bir cümleye dönüştü.';
+
+      var body = document.getElementById('fb-body');
+      body.innerHTML = '';
+      sections.forEach(function (s) {
+        var a = assess(draft[s.key], s);
+        var card = el('article', 'card fb-card');
+        var head = el('div', 'fb-head');
+        head.appendChild(el('h3', null, s.kind === 'cause' ? 'Olası neden: ' + s.srcText : s.group));
+        head.appendChild(el('span', 'tag', a.level));
+        card.appendChild(head);
+        if ((draft[s.key] || '').trim()) {
+          card.appendChild(el('p', 'fb-quote', s.frame + ' ' + draft[s.key].trim()));
+        }
+        card.appendChild(el('p', 'fb-good', a.good));
+        card.appendChild(el('p', 'fb-next', a.next));
+        body.appendChild(card);
+      });
+    }
+
+    /* ---------- Vakalar: sırayla açılır ---------- */
+    /* ---------- Ana ekran (v5): kaldığın yer, kavram defteri, vakalar, gelişim ---------- */
+    var STEP_NAMES = ['Senaryo', 'Tartışma', 'İskelet', 'Rapor'];
+    var STEP_CONTINUE = ['Senaryoya devam et', 'Tartışmaya devam et', 'İskelete devam et', 'Rapora devam et'];
+    var STEP_OF = { 'state-filled': 1, 'state-chat': 2, 'state-skeleton': 3, 'state-report': 4, 'state-feedback': 4 };
+
+    function isUnlocked(id) {
+      var i = CASE_ORDER.indexOf(id);
+      return i === 0 || progress[CASE_ORDER[i - 1]].completed;
+    }
+    function stepOf(id) {
+      var s = STEP_OF[progress[id].lastStep] || 0;
+      if (!s && progress[id].ideas.length) s = 2;
+      return s;
+    }
+    function anyStarted() {
+      return CASE_ORDER.some(function (id) { var p = progress[id]; return p.completed || p.ideas.length || p.lastStep; });
+    }
+    function sectionHead(title, meta) {
+      var h = el('div', 'section-head');
+      h.appendChild(el('h2', 'section-title', title));
+      if (meta) h.appendChild(meta.nodeType ? meta : el('span', 'section-meta', meta));
+      return h;
+    }
+    function illus(note, neutral) {
+      var f = el('figure', 'illus' + (neutral ? ' neutral' : ''));
+      f.setAttribute('aria-label', 'İllüstrasyon alanı');
+      var cap = el('figcaption');
+      cap.appendChild(el('span', 'illus-label', 'İllüstrasyon alanı'));
+      cap.appendChild(el('p', 'illus-note', note));
+      f.appendChild(cap);
+      return f;
+    }
+    // Öğrencinin cümlesi ve CaseELT'in cevabı; animate: balonlar sırayla belirir
+    function dialogPair(idea, who, concept, animate) {
+      var d = el('div', 'dialog');
+      var me = el('div', 'turn me' + (animate ? ' animate' : ''));
+      var b = el('div', 'bubble'); b.appendChild(el('p', null, idea)); me.appendChild(b);
+      if (who) me.appendChild(el('span', 'who', who));
+      d.appendChild(me);
+      var reply = el('div', 'reply' + (animate ? ' animate' : ''));
+      if (animate) {
+        var t = el('div', 'typing'); t.setAttribute('aria-hidden', 'true');
+        t.appendChild(el('span')); t.appendChild(el('span')); t.appendChild(el('span'));
+        reply.appendChild(t);
+      }
+      var app = el('div', 'turn app'); var ab = el('div', 'bubble');
+      ab.appendChild(conceptLine(concept));
+      app.appendChild(ab); reply.appendChild(app); d.appendChild(reply);
+      return d;
+    }
+    function conceptLine(concept) {
+      var p = el('p');
+      if (!concept) { p.textContent = 'Bu fikir listemizdeki kavramların dışında kalıyor. Bu, fikrinin yanlış olduğu anlamına gelmez; raporda kendi cümlenle güçlü bir neden olarak durabilir.'; return p; }
+      if (concept.questionable) {
+        p.appendChild(el('b', null, concept.name)); p.appendChild(document.createTextNode(' '));
+        p.appendChild(el('em', null, '(' + concept.en + ')')); p.appendChild(document.createTextNode(', sorgulanacak.'));
+        return p;
+      }
+      p.appendChild(document.createTextNode('Bunun akademik bir adı var: '));
+      p.appendChild(el('b', null, concept.name.toLocaleLowerCase('tr'))); p.appendChild(document.createTextNode(' '));
+      p.appendChild(el('em', null, '(' + concept.en + ')')); p.appendChild(document.createTextNode('.'));
+      return p;
+    }
+    // Defter verisi: öğrencinin gerçek fikirleri, vaka sırasına göre
+    function notebookItems() {
+      var items = [];
+      CASE_ORDER.forEach(function (id) {
+        progress[id].ideas.forEach(function (idea) { items.push({ caseId: id, idea: idea, concept: matchConcept(idea, id) }); });
+      });
+      return items;
+    }
+
+    function renderCases() {
+      var body = document.getElementById('home-body');
+      body.innerHTML = '';
+      var started = anyStarted();
+
+      if (justCompleted) {
+        var c0 = CASES[justCompleted];
+        var d0 = progress[justCompleted].draft;
+        var wrote = Object.keys(d0).some(function (k) { return k.indexOf('cause-') === 0 && (d0[k] || '').trim(); });
+        var ni = CASE_ORDER.indexOf(justCompleted) + 1;
+        var banner = el('div', 'card success-banner');
+        banner.setAttribute('role', 'status');
+        banner.appendChild(el('h2', null, c0.tag + ' tamamlandı.'));
+        var parts = [];
+        if (wrote) parts.push('Fikirlerin artık raporunda, kendi cümlelerinle.');
+        if (ni < CASE_ORDER.length) parts.push(CASES[CASE_ORDER[ni]].tag + ' artık açık.');
+        if (parts.length) banner.appendChild(el('p', null, parts.join(' ')));
+        body.appendChild(banner);
+      }
+
+      // 1. Renk bloğu: tek ana eylem
+      var next = null;
+      CASE_ORDER.forEach(function (id) { if (!next && isUnlocked(id) && !progress[id].completed) next = id; });
+      var hero = el('section', 'hero');
+      var btn = el('button', 'btn-inverse');
+      btn.type = 'button';
+      if (next) {
+        var c = CASES[next], s = stepOf(next), inProgress = s > 0;
+        hero.appendChild(illus(c.illus));
+        hero.appendChild(el('p', 'hero-label', (inProgress ? 'Kaldığın yer, ' : (started ? 'Sıradaki vaka, ' : 'İlk vakan, ')) + c.tag));
+        hero.appendChild(el('h1', 'hero-title', c.title));
+        var seg = el('div', 'seg'); seg.setAttribute('role', 'img');
+        seg.setAttribute('aria-label', inProgress ? '4 adımdan ' + s + '. adım: ' + STEP_NAMES[s - 1].toLocaleLowerCase('tr') : 'Henüz başlanmadı');
+        for (var i = 0; i < 4; i++) seg.appendChild(el('span', i < s ? 'done' : null));
+        hero.appendChild(seg);
+        var ht = el('p', 'hero-text');
+        if (inProgress) {
+          ht.appendChild(el('b', null, STEP_NAMES[s - 1] + ' adımı.'));
+          var n = progress[next].ideas.length;
+          ht.appendChild(document.createTextNode(n ? ' ' + n + ' fikrin var, kaldığın yerden devam edebilirsin.' : ' Kaldığın yerden devam edebilirsin.'));
+        } else {
+          ht.textContent = c.teaser;
+        }
+        hero.appendChild(ht);
+        btn.textContent = inProgress ? STEP_CONTINUE[s - 1] : (started ? c.tag + (next === 'c1' ? '\'i başlat' : '\'yi başlat') : 'İlk vakayı başlat');
+        btn.dataset.action = 'start-case';
+        btn.dataset.case = next;
+      } else {
+        hero.appendChild(el('p', 'hero-label', 'Tüm vakalar tamamlandı'));
+        hero.appendChild(el('h1', 'hero-title', 'İki vakayı da bitirdin.'));
+        hero.appendChild(el('p', 'hero-text', 'Cümlelerini yan yana görüp nasıl değiştiğine bakabilirsin.'));
+        btn.textContent = 'Gelişimini gör';
+        btn.dataset.action = 'go-progress';
+      }
+      hero.appendChild(btn);
+      body.appendChild(hero);
+
+      var items = notebookItems();
+      var matched = items.filter(function (it) { return it.concept; });
+
+      if (!started) {
+        // İlk kullanım: ürün kendini anlatır
+        var how = el('section', 'section');
+        var tag = el('span', 'example-tag', 'Örnek');
+        how.appendChild(sectionHead('Nasıl çalışır', tag));
+        how.appendChild(dialogPair('Türkçede bu ses yok galiba.', 'Sen, kendi cümlenle', CASES.c1.concepts.filter(function (k) { return k.id === 'l1'; })[0], true));
+        var hm = el('p', 'meta', 'Terim bilmene gerek yok. Kendi deneyiminden başlarsın, adlarını sonra öğrenirsin.');
+        hm.style.marginTop = 'var(--space-sm)';
+        how.appendChild(hm);
+        body.appendChild(how);
+        var steps = el('section', 'section');
+        steps.appendChild(sectionHead('Bir vaka dört adımda ilerler'));
+        var ol = el('ol', 'how');
+        ['Vakayı oku', 'Kendi cümlelerinle tartış', 'Fikirlerinin akademik adlarını gör', 'Raporunu yaz, geri bildirim al'].forEach(function (t) { ol.appendChild(el('li', null, t)); });
+        steps.appendChild(ol);
+        body.appendChild(steps);
+      } else if (matched.length) {
+        // 2. Kavram defteri: son eklenen madde
+        var names = {};
+        matched.forEach(function (it) { names[it.concept.name] = true; });
+        var last = matched[matched.length - 1];
+        var nb = el('section', 'section');
+        nb.appendChild(sectionHead('Kavram defterin', Object.keys(names).length + ' kavram'));
+        nb.appendChild(el('p', 'section-sub', 'Son eklenen madde'));
+        nb.appendChild(dialogPair(last.idea, 'Sen, ' + CASES[last.caseId].tag + ' tartışmasında', last.concept, true));
+        var open = el('button', 'link', 'Defterini aç'); open.type = 'button'; open.dataset.action = 'go-notebook';
+        nb.appendChild(open);
+        body.appendChild(nb);
+      }
+
+      // 3. Vakalar
+      var doneCount = CASE_ORDER.filter(function (id) { return progress[id].completed; }).length;
+      var cs = el('section', 'section');
+      cs.appendChild(sectionHead('Vakaların', doneCount + ' / ' + CASE_ORDER.length + ' tamamlandı'));
+      var ul = el('ul', 'list');
+      CASE_ORDER.forEach(function (id, i) {
+        var li = el('li');
+        li.appendChild(el('span', 'case-num', CASES[id].tag));
+        li.appendChild(el('span', 'case-title', CASES[id].title));
+        var p = progress[id], pill;
+        if (p.completed) pill = el('span', 'pill', 'Tamamlandı');
+        else if (!isUnlocked(id)) {
+          pill = el('span', 'pill', 'Kilitli');
+          li.appendChild(pill);
+          li.appendChild(el('span', 'lock-note', CASES[CASE_ORDER[i - 1]].tag + ' tamamlanınca açılır.'));
+          ul.appendChild(li);
+          return;
+        }
+        else if (stepOf(id)) pill = el('span', 'pill now', 'Adım ' + stepOf(id) + ' / 4');
+        else pill = el('span', 'pill', 'Açık');
+        li.appendChild(pill);
+        ul.appendChild(li);
+      });
+      cs.appendChild(ul);
+      body.appendChild(cs);
+
+      // 4. Gelişim
+      if (doneCount) {
+        var gr = el('section', 'section');
+        gr.appendChild(sectionHead('Gelişimin'));
+        var byCase = {};
+        matched.forEach(function (it) { (byCase[it.concept.name] = byCase[it.concept.name] || {})[it.caseId] = true; });
+        var shared = Object.keys(byCase).filter(function (n) { return Object.keys(byCase[n]).length > 1; });
+        var gt = el('p', 'case-text', shared.length
+          ? shared[0] + ' kavramını iki vakada da kullandın.'
+          : (doneCount < CASE_ORDER.length
+            ? 'İlk raporun kaydedildi. Sıradaki vakayı bitirdiğinde iki raporunu yan yana görebilirsin.'
+            : 'İki vakadaki cümlelerin kaydedildi.'));
+        gr.appendChild(gt);
+        var gl = el('button', 'link', doneCount < CASE_ORDER.length ? 'Gelişimine bak' : 'Cümlelerini yan yana gör'); gl.type = 'button'; gl.dataset.action = 'go-progress';
+        gr.appendChild(gl);
+        body.appendChild(gr);
+      }
+    }
+
+    /* ---------- Kavram defteri: öğrencinin kendi cümlelerinden bir sözlük ---------- */
+    var nbFilter = 'all';
+    function conceptDefaults(name) {
+      for (var i = 0; i < CASE_ORDER.length; i++) {
+        var list = CASES[CASE_ORDER[i]].concepts;
+        for (var j = 0; j < list.length; j++) if (list[j].name === name && !list[j].questionable) return list[j];
+      }
+      return null;
+    }
+    function renderNotebook() {
+      var body = document.getElementById('nb-body');
+      body.innerHTML = '';
+      var back = el('button', 'back', 'Ana ekran'); back.type = 'button'; back.dataset.action = 'go-cases';
+      body.appendChild(back);
+      var items = notebookItems();
+      var head = el('section');
+      body.appendChild(head);
+
+      if (!items.length) {
+        head.appendChild(el('h1', 'nb-title', 'Kavram defterin henüz boş'));
+        head.appendChild(el('p', 'nb-lead', 'Bir vakada kendi cümlelerinle fikir yazdığında, o fikrin akademik adı buraya bir madde olarak eklenir.'));
+        var ex = el('section', 'section');
+        ex.appendChild(sectionHead('Bir madde böyle görünür', el('span', 'example-tag', 'Örnek')));
+        var art = el('article', 'entry');
+        var eh = el('div', 'entry-head'); eh.appendChild(el('h3', 'entry-name', 'Anadil aktarımı')); eh.appendChild(el('span', 'entry-count', '1 cümle'));
+        art.appendChild(eh); art.appendChild(el('p', 'entry-en', 'L1 transfer'));
+        var dd = el('div', 'dialog'); var me = el('div', 'turn me'); var bb = el('div', 'bubble'); bb.appendChild(el('p', null, 'Türkçede bu ses yok galiba.')); me.appendChild(bb); me.appendChild(el('span', 'who', 'Senin cümlen')); dd.appendChild(me); art.appendChild(dd);
+        ex.appendChild(art);
+        body.appendChild(ex);
+        var go = el('button', 'btn-primary', 'İlk vakayı başlat'); go.type = 'button'; go.dataset.action = 'start-case'; go.dataset.case = CASE_ORDER[0];
+        body.appendChild(go);
+        return;
+      }
+
+      var title = el('h1', 'nb-title', 'Kavram defterin');
+      var lead = el('p', 'nb-lead');
+      head.appendChild(title); head.appendChild(lead);
+
+      // Süzgeç: yalnızca fikir yazılmış vakalar
+      var casesWithIdeas = CASE_ORDER.filter(function (id) { return progress[id].ideas.length; });
+      if (nbFilter !== 'all' && casesWithIdeas.indexOf(nbFilter) < 0) nbFilter = 'all';
+      if (casesWithIdeas.length > 1) {
+        var fl = el('div', 'filters'); fl.setAttribute('role', 'group'); fl.setAttribute('aria-label', 'Vakaya göre süz');
+        [['all', 'Tümü']].concat(casesWithIdeas.map(function (id) { return [id, CASES[id].tag]; })).forEach(function (f) {
+          var b = el('button', 'filter', f[1]); b.type = 'button';
+          b.setAttribute('aria-pressed', String(nbFilter === f[0]));
+          b.addEventListener('click', function () { nbFilter = f[0]; renderNotebook(); });
+          fl.appendChild(b);
+        });
+        body.appendChild(fl);
+      }
+
+      var shown = items.filter(function (it) { return nbFilter === 'all' || it.caseId === nbFilter; });
+      var groups = {}, unnamed = [];
+      shown.forEach(function (it) {
+        if (!it.concept) { unnamed.push(it); return; }
+        var g = groups[it.concept.name];
+        if (!g) {
+          var base = it.concept.questionable ? (conceptDefaults(it.concept.name) || it.concept) : it.concept;
+          g = groups[it.concept.name] = { name: it.concept.name, en: it.concept.en, def: base.questionable ? '' : base.def, src: base.src, items: [] };
+        }
+        g.items.push(it);
+      });
+      var names = Object.keys(groups).sort(function (a, b) { return a.localeCompare(b, 'tr'); });
+      var sentences = names.reduce(function (n, k) { return n + groups[k].items.length; }, 0);
+      lead.textContent = names.length + ' kavram, ' + sentences + ' cümle. Hepsi senin cümlelerinden.';
+
+      var letters = {};
+      names.forEach(function (n) { var L = n.charAt(0).toLocaleUpperCase('tr'); (letters[L] = letters[L] || []).push(n); });
+      Object.keys(letters).sort(function (a, b) { return a.localeCompare(b, 'tr'); }).forEach(function (L) {
+        var lg = el('section', 'letter-group');
+        lg.appendChild(el('h2', 'letter', L));
+        letters[L].forEach(function (n) {
+          var g = groups[n];
+          var art = el('article', 'entry');
+          var eh = el('div', 'entry-head');
+          eh.appendChild(el('h3', 'entry-name', g.name));
+          eh.appendChild(el('span', 'entry-count', g.items.length + ' cümle'));
+          art.appendChild(eh);
+          art.appendChild(el('p', 'entry-en', g.en));
+          if (g.def) art.appendChild(el('p', 'entry-def', g.def));
+          var dg = el('div', 'dialog');
+          g.items.forEach(function (it) {
+            var me = el('div', 'turn me'); var b = el('div', 'bubble'); b.appendChild(el('p', null, it.idea)); me.appendChild(b);
+            me.appendChild(el('span', 'who', CASES[it.caseId].tag + ', tartışmada'));
+            dg.appendChild(me);
+            if (it.concept.questionable) {
+              var app = el('div', 'turn app'); var ab = el('div', 'bubble');
+              ab.appendChild(el('p', null, it.concept.def)); app.appendChild(ab);
+              app.appendChild(el('span', 'who', 'CaseELT, sorgulanacak'));
+              dg.appendChild(app);
+            }
+          });
+          art.appendChild(dg);
+          if (g.src) art.appendChild(el('p', 'entry-src', 'Kaynak: ' + g.src));
+          lg.appendChild(art);
+        });
+        body.appendChild(lg);
+      });
+
+      if (unnamed.length) {
+        var un = el('section', 'section');
+        un.appendChild(sectionHead('Senin bulduğun nedenler', unnamed.length + ' cümle'));
+        var ud = el('div', 'dialog');
+        unnamed.forEach(function (it) {
+          var me = el('div', 'turn me'); var b = el('div', 'bubble'); b.appendChild(el('p', null, it.idea)); me.appendChild(b);
+          me.appendChild(el('span', 'who', CASES[it.caseId].tag + ', tartışmada'));
+          ud.appendChild(me);
+        });
+        un.appendChild(ud);
+        var um = el('p', 'meta', 'Bunlar listemizdeki kavramların dışında kalan fikirler. Raporunda kendi cümlelerinle yer alırlar.');
+        um.style.marginTop = 'var(--space-sm)';
+        un.appendChild(um);
+        body.appendChild(un);
+      }
+    }
+
+    /* ---------- Görünür gelişim ---------- */
+    // Puan yok. Her şey öğrencinin kendi yazdıklarından sayılır; yorum öğrenciye bırakılır.
+    var SAMPLE_PROGRESS = {
+      c1: { ideas: CASES.c1.sampleIdeas,
+            draft: { 'obs': 'pronounces this as dis',
+                     'cause-0': 'Türkçede bu ses yok',
+                     'cause-1': 'the two sounds seem the same',
+                     'cause-3': 'öğretmen hiç düzeltmiyor' } },
+      c2: { ideas: CASES.c2.sampleIdeas,
+            draft: { 'obs': 'stays silent after the teacher corrected her in front of the class',
+                     'cause-0': 'she is afraid of making mistakes in front of everyone',
+                     'cause-1': 'her classmates laughed at her and she felt embarrassed, so her affective filter went up',
+                     'cause-2': 'explicit correction in front of the class made her stop speaking; a recast could be softer',
+                     'sol': 'give her time to think and use a recast without embarrassing her' } }
+    };
+
+    function hasWriting(id) {
+      var d = progress[id].draft;
+      return Object.keys(d).some(function (k) { return (d[k] || '').trim(); });
+    }
+
+    function caseData(useSample, id) {
+      return useSample ? SAMPLE_PROGRESS[id] : { ideas: progress[id].ideas, draft: progress[id].draft };
+    }
+
+    // Bir vakadaki her bölüm için öğrencinin kurduğu cümle
+    function sentences(id, data) {
+      return reportSections(id, data.ideas).map(function (s) {
+        var t = (data.draft[s.key] || '').trim();
+        return { section: s, text: t, sentence: t ? s.frame + ' ' + t : '' };
+      });
+    }
+
+    function metricsFor(id, data) {
+      var rows = sentences(id, data);
+      var filled = rows.filter(function (r) { return r.text; });
+      return {
+        filled: filled.length + ' / ' + rows.length,
+        ideas: filled.filter(function (r) { return r.section.kind === 'cause'; }).length,
+        english: filled.filter(function (r) { return !TR_PATTERN.test(r.text); }).length,
+        terms: filled.filter(function (r) { return ACADEMIC.test(r.text); }).length
+      };
+    }
+
+    function renderProgress() {
+      var useSample = !CASE_ORDER.some(hasWriting);
+      var data = {};
+      CASE_ORDER.forEach(function (id) { data[id] = caseData(useSample, id); });
+      var body = document.getElementById('pg-body');
+      body.innerHTML = '';
+
+      if (useSample) {
+        var note = el('p', 'pg-sample');
+        note.appendChild(el('span', 'tag', 'Örnek veri'));
+        note.appendChild(document.createTextNode(' Vakaları tamamladığında burada kendi cümlelerin görünür.'));
+        body.appendChild(note);
+      }
+
+      // 1. Aynı kavram, iki vaka
+      body.appendChild(el('h3', 'sk-section-title', 'Aynı kavram, iki vaka'));
+      var byName = {};
+      CASE_ORDER.forEach(function (id) {
+        sentences(id, data[id]).forEach(function (r) {
+          var cpt = r.section.concept;
+          if (!cpt) return;
+          byName[cpt.name] = byName[cpt.name] || { concept: cpt, cases: {} };
+          if (r.sentence || !byName[cpt.name].cases[id]) byName[cpt.name].cases[id] = r.sentence;
+        });
+      });
+      var shared = Object.keys(byName).filter(function (n) {
+        var cs = byName[n].cases;
+        return CASE_ORDER.every(function (id) { return id in cs; }) &&
+               CASE_ORDER.some(function (id) { return cs[id]; });
+      });
+      shared.sort(function (a, b) {
+        var full = function (n) { return CASE_ORDER.every(function (id) { return byName[n].cases[id]; }) ? 0 : 1; };
+        return full(a) - full(b);
+      });
+      if (!shared.length) {
+        body.appendChild(el('p', 'pg-empty', 'İki vakada da aynı kavramla ilgili bir fikir yazdığında cümlelerin burada yan yana görünür.'));
+      }
+      shared.forEach(function (n) {
+        var item = byName[n];
+        var card = el('article', 'card pg-card');
+        var name = el('p', 'concept-name', item.concept.name + ' ');
+        name.appendChild(el('span', null, '(' + item.concept.en + ')'));
+        card.appendChild(name);
+        CASE_ORDER.forEach(function (id) {
+          var row = el('div', 'pg-row');
+          row.appendChild(el('span', 'tag', CASES[id].tag));
+          var s = item.cases[id];
+          row.appendChild(el('p', s ? 'fb-quote' : 'pg-missing', s || 'Bu vakada bu kavramla ilgili bir cümle yazmadın.'));
+          card.appendChild(row);
+        });
+        var first = item.cases[CASE_ORDER[0]], second = item.cases[CASE_ORDER[1]];
+        card.appendChild(el('p', 'fb-next',
+          first && second ? 'İkinci cümlende neyi farklı yaptın?'
+          : first ? CASES[CASE_ORDER[1]].tag + '\'de bu kavramı cümleye dönüştürmedin. Bu vakaya uyuyor muydu?'
+          : CASES[CASE_ORDER[0]].tag + '\'de bu kavramı kullanmamıştın. ' + CASES[CASE_ORDER[1]].tag + '\'de onu nasıl fark ettin?'));
+        body.appendChild(card);
+      });
+
+      // 2. Raporlarının yapısı (sayılar, puan değil)
+      body.appendChild(el('h3', 'sk-section-title', 'Raporlarının yapısı'));
+      var table = el('div', 'card pg-table');
+      table.setAttribute('role', 'table');
+      table.setAttribute('aria-label', 'Raporlarının yapısı');
+      var head = el('div', 'pg-tr pg-th');
+      head.setAttribute('role', 'row');
+      [''].concat(CASE_ORDER.map(function (id) { return CASES[id].tag; })).forEach(function (h) {
+        var c = el('span', null, h); c.setAttribute('role', 'columnheader'); head.appendChild(c);
+      });
+      table.appendChild(head);
+      var m = {};
+      CASE_ORDER.forEach(function (id) { m[id] = metricsFor(id, data[id]); });
+      [['Doldurduğun bölüm', 'filled'],
+       ['Cümleye dönüşen fikrin', 'ideas'],
+       ['İngilizce yazdığın bölüm', 'english'],
+       ['Akademik terim kullandığın bölüm', 'terms']].forEach(function (r) {
+        var tr = el('div', 'pg-tr');
+        tr.setAttribute('role', 'row');
+        var lab = el('span', null, r[0]); lab.setAttribute('role', 'rowheader'); tr.appendChild(lab);
+        CASE_ORDER.forEach(function (id) {
+          var v = el('span', 'pg-val', String(m[id][r[1]])); v.setAttribute('role', 'cell'); tr.appendChild(v);
+        });
+        table.appendChild(tr);
+      });
+      body.appendChild(table);
+      body.appendChild(el('p', 'pg-note', 'Bu sayılar puan değil. Yalnızca yazdıklarından sayılır.'));
+
+      // 3. Kavram haritan
+      body.appendChild(el('h3', 'sk-section-title', 'Kavram haritan'));
+      var map = el('div', 'card');
+      var ul = el('ul', 'pg-map');
+      var used = {};
+      CASE_ORDER.forEach(function (id) {
+        data[id].ideas.forEach(function (idea) {
+          var cpt = matchConcept(idea, id);
+          if (!cpt) return;
+          used[cpt.name] = used[cpt.name] || [];
+          if (used[cpt.name].indexOf(CASES[id].tag) < 0) used[cpt.name].push(CASES[id].tag);
+        });
+      });
+      Object.keys(used).sort(function (a, b) { return used[b].length - used[a].length; }).forEach(function (n) {
+        var li = el('li');
+        li.appendChild(el('span', 'pg-map-name', n));
+        li.appendChild(el('span', 'pg-map-cases', used[n].join(', ')));
+        ul.appendChild(li);
+      });
+      map.appendChild(ul);
+      body.appendChild(map);
+
+      // 4. Öğrencinin kendi yorumu
+      var rc = el('div', 'card pg-reflect');
+      rc.appendChild(el('h2', null, 'Sen ne düşünüyorsun?'));
+      var lab2 = el('label', 'frame', 'Vaka #01\'den Vaka #02\'ye düşünme biçiminde ne değişti?');
+      lab2.setAttribute('for', 'pg-reflection');
+      rc.appendChild(lab2);
+      var ta = el('textarea', 'rp-input');
+      ta.id = 'pg-reflection';
+      ta.rows = 3;
+      ta.placeholder = 'Türkçe ya da İngilizce yazabilirsin';
+      ta.value = reflection;
+      ta.addEventListener('input', function () { reflection = ta.value; save(); });
+      rc.appendChild(ta);
+      rc.appendChild(el('p', 'pg-note', 'Yazdıkların kaydedilir.'));
+      body.appendChild(rc);
+    }
+
+    document.getElementById('reset-saved').addEventListener('click', resetSaved);
+    var themeBtn = document.getElementById('theme-toggle');
+    themeBtn.addEventListener('click', function () {
+      var dark = document.documentElement.getAttribute('data-theme') !== 'dark';
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      themeBtn.setAttribute('aria-pressed', String(dark));
+      themeBtn.textContent = dark ? 'Açık tema' : 'Koyu tema';
+    });
+    if (storageOK) {
+      document.getElementById('error-text').textContent = 'Bağlantı koptu. İnternetini kontrol edip tekrar dene; yazdıkların kayıtlı.';
+    }
+    renderScenario();
+    // Kayıtlı ilerleme varsa öğrenci Vakalar ekranından kaldığı yere döner
+    load();
+    switchState('state-cases');
+  })();
+</script>
+</body>
+</html>
