@@ -5,7 +5,7 @@ ELT bölümüne YDT'nin test alışkanlıklarıyla gelen birinci sınıf öğren
 ## Nasıl kullanılır
  Telefon ekranı (390 px) için tasarlandı; üstteki gri çubuktan ekranlar arasında geçebilir, koyu temayı açabilirsin.
 
-GitHub Pages'te ve bilgisayarda dosya olarak açıldığında yapay zekâ çalışmaz, prototip elle yazılmış senaryolu akışla ilerler. Yapay zekâlı sürüm için `sunucu/KURULUM.md` dosyasındaki adımlar izlenmeli.
+GitHub Pages'te ve bilgisayarda dosya olarak açıldığında yapay zekâ çalışmaz, prototip elle yazılmış senaryolu akışla ilerler. 
 
 ## Klasörler
 
