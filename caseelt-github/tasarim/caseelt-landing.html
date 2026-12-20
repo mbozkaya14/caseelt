@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CaseELT · Erken erişim</title>
+<meta name="description" content="İngilizce Öğretmenliği 1. sınıf öğrencileri için vaka tabanlı akademik yazma asistanı. Geliştirme aşamasında.">
+<style>
+  /* tokens.css simülasyonu — renk ve ölçekler yalnızca burada tanımlı */
+  :root {
+    --color-primary: #6C398B;
+    --color-primary-active: #532C6B;
+    --color-surface: #FFFFFF;
+    --color-background: #F4F4F5;
+    --color-text-high: #18181B;
+    --color-text-medium: #52525B;
+    --color-border: #E4E4E7;
+    --color-error-text: #B91C1C;
+    --color-on-primary: var(--color-surface);
+    --color-focus: var(--color-primary);
+
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+    --space-2xl: 48px;
+    --space-3xl: 72px;
+
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+
+    --font-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, sans-serif;
+    --font-size-xs: 12px;
+    --font-size-sm: 14px;
+    --font-size-md: 16px;
+    --font-size-lg: 20px;
+    --font-size-xl: 28px;
+    --font-size-2xl: 40px;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --line-height-tight: 1.2;
+    --line-height-body: 1.6;
+
+    --content-width: 640px;
+    --border-width: 1px;
+    --focus-width: 2px;
+    --marker-size: 28px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-base);
+    background-color: var(--color-surface);
+    color: var(--color-text-high);
+    line-height: var(--line-height-body);
+    -webkit-font-smoothing: antialiased;
+  }
+  a:focus-visible, button:focus-visible, input:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+  .wrap {
+    max-width: var(--content-width);
+    margin: 0 auto;
+    padding: 0 var(--space-lg);
+  }
+
+  /* Üst bar */
+  .topbar { border-bottom: var(--border-width) solid var(--color-border); }
+  .topbar .wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: var(--space-md);
+    padding-bottom: var(--space-md);
+  }
+  .wordmark {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-high);
+  }
+  .status {
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-medium);
+    background-color: var(--color-background);
+    border-radius: var(--radius-sm);
+    padding: var(--space-xs) var(--space-sm);
+  }
+
+  /* Hero */
+  .hero { padding: var(--space-2xl) 0 var(--space-xl); }
+  .eyebrow {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-primary);
+    margin-bottom: var(--space-sm);
+  }
+  h1 {
+    font-size: var(--font-size-xl);
+    line-height: var(--line-height-tight);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -0.01em;
+  }
+  .lead {
+    font-size: var(--font-size-md);
+    color: var(--color-text-medium);
+    margin-top: var(--space-md);
+  }
+
+  /* Ne çözüyor */
+  .points {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    padding: var(--space-lg) 0 var(--space-xl);
+    border-top: var(--border-width) solid var(--color-border);
+  }
+  .points li { display: flex; gap: var(--space-md); align-items: flex-start; }
+  .marker {
+    flex-shrink: 0;
+    width: var(--marker-size);
+    height: var(--marker-size);
+    border-radius: 50%;
+    border: var(--border-width) solid var(--color-primary);
+    color: var(--color-primary);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .points h2 {
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--marker-size);
+  }
+  .points p {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-medium);
+    margin-top: var(--space-xs);
+  }
+
+  /* Form */
+  .signup {
+    background-color: var(--color-background);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    margin-bottom: var(--space-2xl);
+  }
+  .signup h2 {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-tight);
+  }
+  .signup-text, .form-note {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-medium);
+  }
+  .signup-text { margin-top: var(--space-sm); }
+  form { margin-top: var(--space-lg); }
+  label {
+    display: block;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    margin-bottom: var(--space-sm);
+  }
+  .field { display: flex; flex-direction: column; gap: var(--space-sm); }
+  input[type="email"] {
+    width: 100%;
+    font-family: inherit;
+    font-size: var(--font-size-md);
+    color: var(--color-text-high);
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-text-medium);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+  }
+  input[type="email"]::placeholder { color: var(--color-text-medium); }
+  input[aria-invalid="true"] { border-color: var(--color-error-text); }
+  .error {
+    font-size: var(--font-size-sm);
+    color: var(--color-error-text);
+    margin-top: var(--space-sm);
+  }
+  .btn-primary {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    border: none;
+    border-radius: var(--radius-md);
+    padding: var(--space-md) var(--space-lg);
+    font-family: inherit;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-primary:active { background-color: var(--color-primary-active); }
+  .form-note { margin-top: var(--space-md); font-size: var(--font-size-xs); }
+
+  .thanks h2 { font-size: var(--font-size-lg); }
+  .thanks p { font-size: var(--font-size-sm); color: var(--color-text-medium); margin-top: var(--space-sm); }
+  .thanks h2:focus { outline: none; }
+
+  footer {
+    border-top: var(--border-width) solid var(--color-border);
+    padding: var(--space-lg) 0;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-medium);
+  }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+
+  /* Geniş ekran */
+  @media (min-width: 720px) {
+    .hero { padding: var(--space-3xl) 0 var(--space-2xl); }
+    h1 { font-size: var(--font-size-2xl); }
+    .lead { font-size: var(--font-size-lg); }
+    .signup { padding: var(--space-xl); }
+    .field { flex-direction: row; }
+    .field input { flex: 1; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="wordmark">CaseELT</span>
+    <span class="status">Geliştirme aşamasında</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">İngilizce Öğretmenliği 1. sınıf öğrencileri için</p>
+    <h1>İlk akademik raporunu, gerçek sınıf vakalarından ve kendi fikirlerinden yaz.</h1>
+    <p class="lead">CaseELT, staj sınıflarından alınmış kısa vakalarla seni düşünmeye davet eder. Fikirlerini akademik kavramlarla eşleştirir ve İngilizce bir rapora dönüştürmene adım adım yardım eder.</p>
+  </section>
+
+  <ol class="points" aria-label="CaseELT ne çözüyor">
+    <li>
+      <span class="marker" aria-hidden="true">1</span>
+      <div>
+        <h2>Terim bilmeden başlarsın</h2>
+        <p>Her vaka, senin İngilizce öğrenirken yaşadıklarınla başlar. "L1 transfer" ya da "corrective feedback" gibi kavramlar, sen bir fikir kurduktan sonra gelir.</p>
+      </div>
+    </li>
+    <li>
+      <span class="marker" aria-hidden="true">2</span>
+      <div>
+        <h2>Fikirlerin senin kalır</h2>
+        <p>CaseELT raporu senin yerine yazmaz. Yazdığın her fikir raporuna kendi cümlenle girer, yanında akademik adı durur.</p>
+      </div>
+    </li>
+    <li>
+      <span class="marker" aria-hidden="true">3</span>
+      <div>
+        <h2>Türkçe düşünür, İngilizce yazarsın</h2>
+        <p>Fikrini önce Türkçe yazabilirsin. İngilizce cümle kalıpları ve kelime kutusu, onu akademik İngilizceye taşımana yardım eder.</p>
+      </div>
+    </li>
+  </ol>
+
+  <section class="signup" id="signup" aria-labelledby="signup-title">
+    <div id="form-view">
+      <h2 id="signup-title">Hazır olduğunda haber verelim</h2>
+      <p class="signup-text">CaseELT henüz geliştiriliyor. İlk vakalar hazır olduğunda sana bir e-posta göndereceğiz.</p>
+      <form id="signup-form" novalidate>
+        <label for="email">E-posta adresin</label>
+        <div class="field">
+          <input type="email" id="email" name="email" autocomplete="email" placeholder="ornek@ogrenci.edu.tr" required aria-describedby="email-error">
+          <button type="submit" class="btn-primary">Erken erişim iste</button>
+        </div>
+        <p class="error" id="email-error" role="alert" hidden></p>
+        <p class="form-note">E-posta adresin yalnızca CaseELT açıldığında sana haber vermek için kullanılır.</p>
+      </form>
+    </div>
+
+    <div class="thanks" id="thanks-view" hidden aria-live="polite">
+      <h2 tabindex="-1" id="thanks-title">Teşekkürler, bizi hazır olmadan yakaladın.</h2>
+      <p>CaseELT henüz geliştiriliyor. İlk vakalar hazır olduğunda <strong id="thanks-email"></strong> adresine haber vereceğiz.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">CaseELT · 2026</div>
+</footer>
+
+<script>
+  (function () {
+    var form = document.getElementById('signup-form');
+    var input = document.getElementById('email');
+    var error = document.getElementById('email-error');
+
+    function showError(msg) {
+      error.textContent = msg;
+      error.hidden = false;
+      input.setAttribute('aria-invalid', 'true');
+      input.focus();
+    }
+
+    input.addEventListener('input', function () {
+      if (!error.hidden) {
+        error.hidden = true;
+        input.removeAttribute('aria-invalid');
+      }
+    });
+
+    // Smoke test: gönderim hiçbir yere kaydedilmez, yalnızca teşekkür mesajı gösterilir.
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var value = input.value.trim();
+      // Hata = ne oldu + ne yapabilirsin; suçlama yok
+      if (!value) return showError('E-posta adresin boş görünüyor. Yazıp tekrar gönder.');
+      if (value.indexOf('@') < 0) return showError('E-posta adresinde @ işareti eksik görünüyor. Ekleyip tekrar gönder.');
+      if (!input.checkValidity()) return showError('E-posta adresin tamamlanmamış görünüyor. Kontrol edip tekrar gönder.');
+      document.getElementById('thanks-email').textContent = value;
+      document.getElementById('form-view').hidden = true;
+      document.getElementById('thanks-view').hidden = false;
+      document.getElementById('thanks-title').focus();
+    });
+  })();
+</script>
+</body>
+</html>

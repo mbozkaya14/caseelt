@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CaseELT · Kavram defteri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap">
+<style>
+/* =====================================================================
+   CaseELT · tokens.css
+   Rol bazlı tasarım token'ları. Marka rengi: #6C398B (HSL 277° 42% 38%)
+   Nötrler sıcak: kâğıt zemin, mürekkep siyahı.
+   Bileşenler yalnızca rol token'larını kullanır; sabit hex yazılmaz.
+   Kontrast (WCAG 2.x): her metin/zemin çifti ≥ 4,5:1, arayüz kenarları ≥ 3:1.
+   ===================================================================== */
+
+/* ---------- Açık tema (varsayılan) ---------- */
+:root,
+[data-theme="light"] {
+  /* Marka rolleri */
+  --color-primary: #6C398B;          /* buton zemini, vurgu metni · beyaz/primary 8,09 · primary/surface 7,91 */
+  --color-primary-active: #532C6B;   /* basılı buton · on-primary üzerinde 10,82 */
+  --color-on-primary: #FFFFFF;       /* primary üstündeki metin */
+  --color-primary-soft: #F0E8EC;     /* öğrencinin sesi (balon), etiket · primary/soft 6,73 · text/soft 13,45 */
+  --color-on-primary-muted: #E2D7E8; /* mor blok üstündeki ikincil metin · 5,82 */
+
+  /* Metin rolleri (sıcak) */
+  --color-text: #24201C;             /* mürekkep siyahı · text/surface 15,80 · text/bg 13,90 */
+  --color-text-muted: #675E56;       /* muted/surface 6,20 · muted/bg 5,45 · muted/soft 5,27 */
+
+  /* Zemin rolleri (kâğıt) */
+  --color-bg: #F3EDE4;
+  --color-surface: #FFFCF7;
+
+  /* Kenar rolleri */
+  --color-border: #E5DDD2;           /* yalnızca süs amaçlı ayırıcılar */
+  --color-border-strong: #8A7F74;    /* giriş alanı ve ikincil buton kenarı · surface üzerinde 3,82 (≥ 3:1) */
+
+  /* Durum ve odak */
+  --color-error: #B42318;            /* error/surface 6,42 · error/bg 5,65 */
+  --color-focus: var(--color-primary);
+}
+
+/* ---------- Koyu tema ---------- */
+/* Marka tonu korunur (277°), açıklık %70'e çıkarılır: #6C398B koyu zeminde 1,84:1 verir. */
+[data-theme="dark"] {
+  --color-primary: #BA92D3;          /* primary/surface 5,82 · primary/bg 6,71 */
+  --color-primary-active: #CDB0E0;
+  --color-on-primary: #1D1A17;       /* on-primary/primary 6,71 */
+  --color-primary-soft: #3B3337;     /* primary/soft 4,75 · text/soft 10,90 · muted/soft 4,87 */
+  --color-on-primary-muted: #302A37; /* açık mor blok üstündeki ikincil metin · 5,38 */
+
+  --color-text: #F6F1EA;             /* text/surface 13,36 · text/bg 15,42 */
+  --color-text-muted: #ABA298;       /* muted/surface 5,97 · muted/bg 6,89 */
+
+  --color-bg: #1D1A17;
+  --color-surface: #2A2622;
+
+  --color-border: #433C36;
+  --color-border-strong: #8F867C;    /* surface üzerinde 4,20 (≥ 3:1) */
+
+  --color-error: #F38B7F;            /* error/surface 6,30 · error/bg 7,27 */
+  --color-focus: var(--color-primary);
+}
+
+/* İşletim sistemi koyu tema isterse, sayfa açıkça açık temaya zorlanmadıkça koyu tema */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-primary: #BA92D3;
+    --color-primary-active: #CDB0E0;
+    --color-on-primary: #1D1A17;
+    --color-primary-soft: #3B3337;
+    --color-on-primary-muted: #302A37;
+    --color-text: #F6F1EA;
+    --color-text-muted: #ABA298;
+    --color-bg: #1D1A17;
+    --color-surface: #2A2622;
+    --color-border: #433C36;
+    --color-border-strong: #8F867C;
+    --color-error: #F38B7F;
+  }
+}
+
+/* ---------- Ölçekler (temadan bağımsız) ---------- */
+:root {
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  --radius-xs: 2px;                  /* dipnot yönü: neredeyse düz köşe */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+
+  /* Yazı tipleri: Figtree (arayüz) ve Newsreader (öğrencinin sesi). Yüklenemezse sistem fontları. */
+  --font-base: "Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  /* Okuma yazı tipi: vaka başlıkları ve öğrencinin kendi cümleleri için (cihazdaki serif) */
+  --font-reading: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Noto Serif", "DejaVu Serif", serif;
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 20px;
+  --font-size-xl: 24px;
+  --font-size-display: 64px;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --line-height-tight: 1.25;
+  --line-height-body: 1.5;
+
+  --border-width: 1px;
+  --focus-width: 2px;
+  --device-width: 390px;
+  --form-label-width: 88px;          /* form yönü: etiket sütunu */
+  --device-height: 844px;
+  --bar-height: 8px;
+  --step-marker: 24px;
+  --skel-line: 12px;
+  --skel-title: 20px;
+  --skel-button: 52px;
+  --duration-pulse: 1.5s;
+  --duration-enter: 320ms;           /* balonun belirmesi */
+  --delay-reply: 600ms;              /* CaseELT'in cevabından önceki kısa bekleme */
+}
+
+
+/* =====================================================================
+   Kavram defteri (v3 dili)
+   Sözlük gibi: alfabetik harf başlıkları, her kavram bir madde.
+   Maddenin altında öğrencinin o kavrama ulaştığı kendi cümleleri (açık mor balon),
+   gerekiyorsa CaseELT'in sorusu (gri balon).
+   Renk anlamları v3 ile aynı: açık mor = öğrencinin sesi, gri = CaseELT'in sesi.
+   ===================================================================== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+body { font-family: var(--font-base); line-height: var(--line-height-body); background-color: var(--color-bg); color: var(--color-text); padding: var(--space-lg) var(--space-md); }
+button { font-family: inherit; cursor: pointer; }
+:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-width); }
+
+/* Prototip seçicileri (ürünün parçası değil) */
+.controls { width: var(--device-width); margin: 0 auto var(--space-md); display: flex; flex-direction: column; gap: var(--space-sm); }
+.proto { display: flex; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-full); overflow: hidden; background-color: var(--color-surface); }
+.proto button { flex: 1; background: none; border: none; padding: var(--space-sm); font-size: var(--font-size-xs); color: var(--color-text-muted); }
+.proto button[aria-pressed="true"] { color: var(--color-text); font-weight: var(--font-weight-semibold); background-color: var(--color-bg); }
+
+/* Telefon */
+.device { width: var(--device-width); height: var(--device-height); margin: 0 auto; background-color: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-xl); overflow: hidden; display: flex; flex-direction: column; }
+.topbar { display: flex; justify-content: space-between; align-items: baseline; padding: var(--space-lg) var(--space-md) var(--space-sm); }
+.back { background: none; border: none; padding: 0; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-text); text-decoration: underline; text-underline-offset: var(--space-xs); }
+.topbar-meta { font-size: var(--font-size-xs); color: var(--color-text-muted); }
+.view { display: none; flex: 1; overflow-y: auto; padding: var(--space-sm) var(--space-md) var(--space-xl); flex-direction: column; gap: var(--space-lg); }
+.view.is-visible { display: flex; }
+
+/* Başlık */
+.page-title { font-family: var(--font-reading); font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); }
+.page-lead { font-size: var(--font-size-sm); color: var(--color-text-muted); margin-top: var(--space-xs); }
+
+/* Süzgeç */
+.filters { display: flex; gap: var(--space-sm); flex-wrap: wrap; }
+.filter { background-color: var(--color-surface); color: var(--color-text); border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-full); padding: var(--space-xs) var(--space-md); font-size: var(--font-size-sm); }
+.filter[aria-pressed="true"] { background-color: var(--color-text); color: var(--color-surface); border-color: var(--color-text); font-weight: var(--font-weight-semibold); }
+
+/* Harf başlığı: sözlük dizgisi */
+.letter { font-family: var(--font-reading); font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); color: var(--color-text-muted); border-bottom: var(--border-width) solid var(--color-border); padding-bottom: var(--space-xs); }
+.letter-group > * + * { margin-top: var(--space-lg); }
+.letter-group { display: flex; flex-direction: column; }
+
+/* Madde */
+.entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); }
+.entry-name { font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); color: var(--color-text); }
+.entry-en { font-size: var(--font-size-sm); font-style: italic; color: var(--color-text-muted); }
+.entry-count { font-size: var(--font-size-xs); color: var(--color-text-muted); white-space: nowrap; }
+.entry-def { font-size: var(--font-size-sm); color: var(--color-text-muted); margin-top: var(--space-xs); }
+.entry-src { font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: var(--space-sm); }
+
+/* Balonlar (v3 ile aynı) */
+.dialog { display: flex; flex-direction: column; gap: var(--space-xs); margin-top: var(--space-sm); }
+.turn { display: flex; flex-direction: column; max-width: 85%; }
+.turn.me { align-self: flex-end; align-items: flex-end; }
+.turn.app { align-self: flex-start; align-items: flex-start; }
+.bubble { padding: var(--space-sm) var(--space-md); }
+.me .bubble { background-color: var(--color-primary-soft); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg); }
+.app .bubble { background-color: var(--color-bg); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-xs); }
+.me .bubble p { font-family: var(--font-reading); font-size: var(--font-size-md); line-height: var(--line-height-tight); color: var(--color-text); }
+.app .bubble p { font-size: var(--font-size-sm); color: var(--color-text); }
+.who { font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: var(--space-xs); padding: 0 var(--space-xs); }
+.example-tag { display: inline-block; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); color: var(--color-text-muted); border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-full); padding: 0 var(--space-sm); }
+
+/* Boş ve eylem */
+.btn-primary { display: block; width: 100%; background-color: var(--color-primary); color: var(--color-on-primary); border: none; border-radius: var(--radius-full); font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); padding: var(--space-md); }
+.btn-primary:active { background-color: var(--color-primary-active); }
+.section { border-top: var(--border-width) solid var(--color-border); padding-top: var(--space-md); }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); margin-bottom: var(--space-sm); }
+.section-title { font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); }
+.meta { font-size: var(--font-size-xs); color: var(--color-text-muted); }
+.none { font-size: var(--font-size-sm); color: var(--color-text-muted); }
+
+/* Yükleniyor */
+.skel { background-color: var(--color-border); border-radius: var(--radius-sm); animation: pulse var(--duration-pulse) infinite; }
+.skel-line { height: var(--skel-line); }
+.skel-title { height: var(--font-size-xl); }
+.skel-bubble { height: var(--skel-button); border-radius: var(--radius-lg); }
+.skel + .skel { margin-top: var(--space-sm); }
+.w-30 { width: 30%; } .w-50 { width: 50%; } .w-70 { width: 70%; } .w-85 { width: 85%; }
+.push { margin-left: auto; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+
+/* Hata */
+.error { border: var(--border-width) solid var(--color-error); border-radius: var(--radius-xl); padding: var(--space-lg) var(--space-md) var(--space-md); }
+.error-title { font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); color: var(--color-error); line-height: var(--line-height-tight); }
+.error p { font-size: var(--font-size-sm); color: var(--color-text-muted); margin: var(--space-xs) 0 var(--space-md); }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <div class="proto" role="group" aria-label="Tema">
+    <button type="button" data-theme-set="light" aria-pressed="true">Açık tema</button>
+    <button type="button" data-theme-set="dark" aria-pressed="false">Koyu tema</button>
+  </div>
+  <div class="proto" role="group" aria-label="Ekran hâli">
+    <button type="button" data-view="v-filled" aria-pressed="true">Dolu</button>
+    <button type="button" data-view="v-empty" aria-pressed="false">Boş</button>
+    <button type="button" data-view="v-loading" aria-pressed="false">Yükleniyor</button>
+    <button type="button" data-view="v-error" aria-pressed="false">Hata</button>
+  </div>
+</div>
+
+<div class="device">
+  <header class="topbar"><button type="button" class="back">Ana sayfa</button><span class="topbar-meta">ELT 1. sınıf</span></header>
+
+  <!-- ============================ DOLU ============================ -->
+  <main id="v-filled" class="view is-visible" aria-label="Kavram defteri">
+    <section>
+      <h1 class="page-title">Kavram defterin</h1>
+      <p class="page-lead" id="lead">5 kavram, 8 cümle. Hepsi senin cümlelerinden.</p>
+    </section>
+
+    <div class="filters" role="group" aria-label="Vakaya göre süz">
+      <button type="button" class="filter" data-filter="all" aria-pressed="true">Tümü</button>
+      <button type="button" class="filter" data-filter="c1" aria-pressed="false">Vaka #01</button>
+      <button type="button" class="filter" data-filter="c2" aria-pressed="false">Vaka #02</button>
+    </div>
+
+    <!-- A -->
+    <section class="letter-group" aria-labelledby="L-a">
+      <h2 class="letter" id="L-a">A</h2>
+
+      <article class="entry" aria-labelledby="k-algi">
+        <div class="entry-head"><h3 class="entry-name" id="k-algi">Algı ve üretim ilişkisi</h3><span class="entry-count">1 cümle</span></div>
+        <p class="entry-en">perception and production</p>
+        <p class="entry-def">Bir sesi doğru söyleyebilmek için önce onu diğer seslerden ayırt edebilmek gerekir.</p>
+        <div class="dialog">
+          <div class="turn me" data-case="c1"><div class="bubble"><p>Öğretmeni farklı duyuyor olabilir.</p></div><span class="who">Vaka #01, tartışmada</span></div>
+        </div>
+        <p class="entry-src">Kaynak: Flege (1995)</p>
+      </article>
+
+      <article class="entry" aria-labelledby="k-anadil">
+        <div class="entry-head"><h3 class="entry-name" id="k-anadil">Anadil aktarımı</h3><span class="entry-count">2 cümle</span></div>
+        <p class="entry-en">L1 transfer</p>
+        <p class="entry-def">Anadildeki alışkanlıklar yeni dile taşınır.</p>
+        <div class="dialog">
+          <div class="turn me" data-case="c1"><div class="bubble"><p>Türkçede bu ses yok galiba.</p></div><span class="who">Vaka #01, tartışmada</span></div>
+          <div class="turn me" data-case="c2"><div class="bubble"><p>Bu hata Türkçeden geliyor.</p></div><span class="who">Vaka #02, tartışmada</span></div>
+          <div class="turn app" data-case="c2"><div class="bubble"><p>Bu hatayı farklı anadillerden öğrenciler de yapıyor. Bu bilgi açıklamanı nasıl değiştirir?</p></div><span class="who">CaseELT, sorgulanacak</span></div>
+        </div>
+        <p class="entry-src">Kaynak: Odlin (1989)</p>
+      </article>
+    </section>
+
+    <!-- D -->
+    <section class="letter-group" aria-labelledby="L-d">
+      <h2 class="letter" id="L-d">D</h2>
+
+      <article class="entry" aria-labelledby="k-duyussal">
+        <div class="entry-head"><h3 class="entry-name" id="k-duyussal">Duyuşsal filtre</h3><span class="entry-count">2 cümle</span></div>
+        <p class="entry-en">affective filter</p>
+        <p class="entry-def">Kaygı ve utanç arttıkça öğrencinin dili kullanma ve öğrenme isteği azalır.</p>
+        <div class="dialog">
+          <div class="turn me" data-case="c1"><div class="bubble"><p>Arkadaşları alay ediyor olabilir.</p></div><span class="who">Vaka #01, tartışmada</span></div>
+          <div class="turn me" data-case="c2"><div class="bubble"><p>Arkadaşları güldü, artık konuşmak istemiyor.</p></div><span class="who">Vaka #02, tartışmada</span></div>
+        </div>
+        <p class="entry-src">Kaynak: Krashen (1982)</p>
+      </article>
+
+      <article class="entry" aria-labelledby="k-duzeltici">
+        <div class="entry-head"><h3 class="entry-name" id="k-duzeltici">Düzeltici geri bildirim</h3><span class="entry-count">2 cümle</span></div>
+        <p class="entry-en">corrective feedback</p>
+        <p class="entry-def">Öğretmenin hataya verdiği tepki. Öğrenciyi utandırmadan doğru biçimi gösteren farklı yolları vardır.</p>
+        <div class="dialog">
+          <div class="turn me" data-case="c1"><div class="bubble"><p>Öğretmen hiç düzeltmiyor.</p></div><span class="who">Vaka #01, tartışmada</span></div>
+          <div class="turn me" data-case="c2"><div class="bubble"><p>Öğretmen herkesin önünde düzeltti.</p></div><span class="who">Vaka #02, tartışmada</span></div>
+        </div>
+        <p class="entry-src">Kaynak: Lyster ve Ranta (1997)</p>
+      </article>
+    </section>
+
+    <!-- Y -->
+    <section class="letter-group" aria-labelledby="L-y">
+      <h2 class="letter" id="L-y">Y</h2>
+
+      <article class="entry" aria-labelledby="k-kaygi">
+        <div class="entry-head"><h3 class="entry-name" id="k-kaygi">Yabancı dil kaygısı</h3><span class="entry-count">1 cümle</span></div>
+        <p class="entry-en">foreign language anxiety</p>
+        <p class="entry-def">Yabancı dilde konuşurken yaşanan özel bir kaygı türü; hata yapma ve değerlendirilme korkusunu içerir.</p>
+        <div class="dialog">
+          <div class="turn me" data-case="c2"><div class="bubble"><p>Hata yapmaktan korkuyor.</p></div><span class="who">Vaka #02, tartışmada</span></div>
+        </div>
+        <p class="entry-src">Kaynak: Horwitz, Horwitz ve Cope (1986)</p>
+      </article>
+    </section>
+  </main>
+
+  <!-- ============================ BOŞ ============================ -->
+  <main id="v-empty" class="view" aria-label="Kavram defteri, henüz boş">
+    <section>
+      <h1 class="page-title">Kavram defterin henüz boş</h1>
+      <p class="page-lead">Bir vakada kendi cümlelerinle fikir yazdığında, o fikrin akademik adı buraya bir madde olarak eklenir.</p>
+    </section>
+    <section class="section" aria-labelledby="ex">
+      <div class="section-head"><h2 class="section-title" id="ex">Bir madde böyle görünür</h2><span class="example-tag">Örnek</span></div>
+      <article class="entry">
+        <div class="entry-head"><h3 class="entry-name">Anadil aktarımı</h3><span class="entry-count">1 cümle</span></div>
+        <p class="entry-en">L1 transfer</p>
+        <div class="dialog">
+          <div class="turn me"><div class="bubble"><p>Türkçede bu ses yok galiba.</p></div><span class="who">Senin cümlen</span></div>
+        </div>
+      </article>
+    </section>
+    <button type="button" class="btn-primary">İlk vakayı başlat</button>
+  </main>
+
+  <!-- ============================ YÜKLENİYOR ============================ -->
+  <main id="v-loading" class="view" aria-label="Kavram defteri yükleniyor" aria-busy="true">
+    <section>
+      <h1 class="page-title">Kavram defterin</h1>
+      <p class="page-lead" role="status">Maddelerin hazırlanıyor.</p>
+    </section>
+    <section aria-hidden="true">
+      <div class="skel skel-title w-30"></div>
+      <div class="skel skel-line w-70"></div>
+      <div class="skel skel-line w-50"></div>
+      <div class="skel skel-bubble w-70 push"></div>
+      <div class="skel skel-bubble w-50 push"></div>
+    </section>
+  </main>
+
+  <!-- ============================ HATA ============================ -->
+  <main id="v-error" class="view" aria-label="Kavram defteri, bağlantı hatası">
+    <section class="error" role="alert">
+      <h1 class="error-title">Defterin yüklenemedi</h1>
+      <p>Bağlantı koptu. İnternetini kontrol edip tekrar dene; cümlelerin kayıtlı.</p>
+      <button type="button" class="btn-primary">Tekrar dene</button>
+    </section>
+  </main>
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    root.setAttribute('data-theme', 'light');
+    document.querySelectorAll('[data-theme-set]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        root.setAttribute('data-theme', b.dataset.themeSet);
+        document.querySelectorAll('[data-theme-set]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      });
+    });
+    document.querySelectorAll('[data-view]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('is-visible', v.id === b.dataset.view); });
+        document.querySelectorAll('[data-view]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      });
+    });
+
+    // Vakaya göre süzme: cümleler, sayılar ve boş kalan maddeler güncellenir
+    var lead = document.getElementById('lead');
+    function applyFilter(f) {
+      var concepts = 0, sentences = 0;
+      document.querySelectorAll('#v-filled .entry').forEach(function (entry) {
+        var shown = 0;
+        entry.querySelectorAll('.turn').forEach(function (t) {
+          var ok = f === 'all' || t.dataset.case === f;
+          t.hidden = !ok;
+          if (ok && t.classList.contains('me')) shown++;
+        });
+        entry.hidden = shown === 0;
+        entry.querySelector('.entry-count').textContent = shown + ' cümle';
+        if (shown) { concepts++; sentences += shown; }
+      });
+      document.querySelectorAll('#v-filled .letter-group').forEach(function (g) {
+        g.hidden = !g.querySelector('.entry:not([hidden])');
+      });
+      lead.textContent = concepts + ' kavram, ' + sentences + ' cümle. Hepsi senin cümlelerinden.';
+    }
+    document.querySelectorAll('.filter').forEach(function (b) {
+      b.addEventListener('click', function () {
+        document.querySelectorAll('.filter').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        applyFilter(b.dataset.filter);
+      });
+    });
+  })();
+</script>
+</body>
+</html>

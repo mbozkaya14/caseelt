@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CaseELT · Ana ekran · Canlılık için üç varyant</title>
+<style>
+/* =====================================================================
+   CaseELT · tokens.css
+   Rol bazlı tasarım token'ları. Marka rengi: #6C398B (HSL 277° 42% 38%)
+   Bileşenler yalnızca rol token'larını kullanır; sabit hex yazılmaz.
+   Kontrast (WCAG 2.x): her metin/zemin çifti ≥ 4,5:1, arayüz kenarları ≥ 3:1.
+   ===================================================================== */
+
+/* ---------- Açık tema (varsayılan) ---------- */
+:root,
+[data-theme="light"] {
+  /* Marka rolleri */
+  --color-primary: #6C398B;          /* buton zemini, vurgu metni   · beyaz/primary 8,09 · primary/surface 8,09 */
+  --color-primary-active: #532C6B;   /* basılı buton                · on-primary üzerinde 10,82 */
+  --color-on-primary: #FFFFFF;       /* primary üstündeki metin */
+  --color-primary-soft: #F0EBF3;     /* etiket, ilerleme izi, vurgulu alan · primary/soft 6,89 · text/soft 15,09 */
+  --color-on-primary-muted: #E2D7E8; /* mor blok üstündeki ikincil metin · 5,82 */
+
+  /* Metin rolleri */
+  --color-text: #18181B;             /* text/surface 17,72 · text/bg 16,12 */
+  --color-text-muted: #52525B;       /* muted/surface 7,73 · muted/bg 7,03 · muted/soft 6,58 */
+
+  /* Zemin rolleri */
+  --color-bg: #F4F4F5;
+  --color-surface: #FFFFFF;
+
+  /* Kenar rolleri */
+  --color-border: #E4E4E7;           /* yalnızca süs amaçlı ayırıcılar */
+  --color-border-strong: #71717A;    /* giriş alanı ve ikincil buton kenarı · surface üzerinde 4,83 (≥ 3:1) */
+
+  /* Durum ve odak */
+  --color-error: #B91C1C;            /* error/surface 6,47 · error/bg 5,89 */
+  --color-focus: var(--color-primary);
+}
+
+/* ---------- Koyu tema ---------- */
+/* Marka tonu korunur (277°), açıklık %70'e çıkarılır: #6C398B koyu zeminde 1,84:1 verir. */
+[data-theme="dark"] {
+  --color-primary: #BA92D3;          /* primary/surface 5,77 · primary/bg 6,87 */
+  --color-primary-active: #CDB0E0;   /* on-primary üzerinde 9,18 */
+  --color-on-primary: #18181B;       /* koyu metin · on-primary/primary 6,87 */
+  --color-primary-soft: #31223D;     /* primary/soft 5,71 · text/soft 14,10 */
+  --color-on-primary-muted: #302A37; /* açık mor blok üstündeki ikincil metin · 5,38 */
+
+  --color-text: #FAFAFA;             /* text/surface 14,27 · text/bg 16,97 */
+  --color-text-muted: #A1A1AA;       /* muted/surface 5,81 · muted/bg 6,91 · muted/soft 5,74 */
+
+  --color-bg: #18181B;
+  --color-surface: #27272A;
+
+  --color-border: #3F3F46;
+  --color-border-strong: #8B8B94;    /* surface üzerinde 4,41 (≥ 3:1) */
+
+  --color-error: #F87171;            /* error/surface 5,38 · error/bg 6,40 */
+  --color-focus: var(--color-primary);
+}
+
+/* İşletim sistemi koyu tema isterse, sayfa açıkça açık temaya zorlanmadıkça koyu tema */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-primary: #BA92D3;
+    --color-primary-active: #CDB0E0;
+    --color-on-primary: #18181B;
+    --color-primary-soft: #31223D;
+    --color-on-primary-muted: #302A37;
+    --color-text: #FAFAFA;
+    --color-text-muted: #A1A1AA;
+    --color-bg: #18181B;
+    --color-surface: #27272A;
+    --color-border: #3F3F46;
+    --color-border-strong: #8B8B94;
+    --color-error: #F87171;
+  }
+}
+
+/* ---------- Ölçekler (temadan bağımsız) ---------- */
+:root {
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  --radius-xs: 2px;                  /* dipnot yönü: neredeyse düz köşe */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+
+  --font-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  /* Okuma yazı tipi: vaka başlıkları ve öğrencinin kendi cümleleri için (cihazdaki serif) */
+  --font-reading: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Noto Serif", "DejaVu Serif", serif;
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 20px;
+  --font-size-xl: 24px;
+  --font-size-display: 64px;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --line-height-tight: 1.25;
+  --line-height-body: 1.5;
+
+  --border-width: 1px;
+  --focus-width: 2px;
+  --device-width: 390px;
+  --form-label-width: 88px;          /* form yönü: etiket sütunu */
+  --device-height: 844px;
+  --bar-height: 8px;
+  --step-marker: 24px;
+  --skel-line: 12px;
+  --skel-title: 20px;
+  --skel-button: 52px;
+  --duration-pulse: 1.5s;
+}
+
+
+/* =====================================================================
+   Ortak temel: v2'nin kompakt düzeni, yumuşak köşeler
+   ===================================================================== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-base); line-height: var(--line-height-body); background-color: var(--color-bg); color: var(--color-text); padding: var(--space-lg) var(--space-md); }
+button { font-family: inherit; cursor: pointer; }
+:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-width); }
+
+.controls { max-width: var(--device-width); margin: 0 auto var(--space-lg); }
+.proto { display: flex; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-full); overflow: hidden; background-color: var(--color-surface); }
+.proto button { flex: 1; background: none; border: none; padding: var(--space-sm); font-size: var(--font-size-xs); color: var(--color-text-muted); }
+.proto button[aria-pressed="true"] { color: var(--color-text); font-weight: var(--font-weight-semibold); background-color: var(--color-bg); }
+
+.variants { display: flex; flex-wrap: wrap; gap: var(--space-xl); justify-content: center; align-items: flex-start; }
+.variant { width: var(--device-width); }
+.v-label { font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); }
+.v-desc { font-size: var(--font-size-sm); color: var(--color-text-muted); margin: var(--space-xs) 0 var(--space-md); min-height: calc(var(--font-size-sm) * var(--line-height-body) * 3); }
+
+.device { width: var(--device-width); height: var(--device-height); background-color: var(--color-bg); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-xl); overflow: hidden; display: flex; flex-direction: column; }
+.topbar { display: flex; justify-content: space-between; align-items: baseline; padding: var(--space-lg) var(--space-md) var(--space-sm); }
+.wordmark { font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); }
+.topbar-meta { font-size: var(--font-size-xs); color: var(--color-text-muted); }
+.screen { flex: 1; overflow-y: auto; padding: var(--space-sm) var(--space-md) var(--space-xl); display: flex; flex-direction: column; gap: var(--space-lg); }
+
+.label { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-text-muted); margin-bottom: var(--space-sm); }
+.card { background-color: var(--color-surface); border-radius: var(--radius-lg); padding: var(--space-md); }
+.quote { font-family: var(--font-reading); font-size: var(--font-size-lg); line-height: var(--line-height-tight); color: var(--color-text); }
+.concept { font-size: var(--font-size-sm); color: var(--color-text); margin-top: var(--space-sm); }
+.concept b { font-weight: var(--font-weight-semibold); }
+.concept em { font-style: italic; color: var(--color-text-muted); }
+.meta { font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: var(--space-xs); }
+
+.list { list-style: none; }
+.list li { display: grid; grid-template-columns: 1fr auto; column-gap: var(--space-md); padding: var(--space-sm) 0; }
+.list li + li { border-top: var(--border-width) solid var(--color-border); }
+.list li:first-child { padding-top: 0; } .list li:last-child { padding-bottom: 0; }
+.case-num { grid-column: 1 / -1; font-size: var(--font-size-xs); color: var(--color-text-muted); }
+.case-title { font-size: var(--font-size-sm); color: var(--color-text); }
+.status { align-self: baseline; font-size: var(--font-size-xs); color: var(--color-text-muted); white-space: nowrap; }
+
+.growth p { font-size: var(--font-size-sm); color: var(--color-text); }
+.link { background: none; border: none; padding: var(--space-xs) 0 0; font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--color-primary); text-decoration: underline; text-underline-offset: var(--space-xs); }
+
+/* =====================================================================
+   Varyant 1 · Renk bloğu: vurgu rengi küçük işaretlerde değil, büyük bir alanda
+   ===================================================================== */
+.v1 .hero { background-color: var(--color-primary); color: var(--color-on-primary); border-radius: var(--radius-xl); padding: var(--space-lg) var(--space-md) var(--space-md); }
+.v1 .hero-label { font-size: var(--font-size-sm); color: var(--color-on-primary-muted); }
+.v1 .hero-title { font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); margin-top: var(--space-xs); }
+.v1 .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-xs); margin-top: var(--space-md); }
+.v1 .seg span { height: var(--space-xs); border-radius: var(--radius-full); background-color: var(--color-on-primary-muted); opacity: 0.35; }
+.v1 .seg span.done { background-color: var(--color-on-primary); opacity: 1; }
+.v1 .hero-text { font-size: var(--font-size-sm); color: var(--color-on-primary-muted); margin-top: var(--space-sm); }
+.v1 .hero-text b { color: var(--color-on-primary); font-weight: var(--font-weight-semibold); }
+.v1 .btn-inverse { display: block; width: 100%; margin-top: var(--space-md); background-color: var(--color-surface); color: var(--color-primary); border: none; border-radius: var(--radius-lg); font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); padding: var(--space-md); }
+[data-theme="dark"] .v1 .btn-inverse { background-color: var(--color-bg); }
+.v1 .growth { background-color: var(--color-primary-soft); border-radius: var(--radius-lg); padding: var(--space-md); }
+
+/* =====================================================================
+   Varyant 2 · Konuşma balonu: ürünün konusu konuşmak; öğrencinin cümlesi bir balonda
+   ===================================================================== */
+.v2 .device { background-color: var(--color-surface); }
+.v2 .card { background-color: var(--color-bg); }
+.v2 .hero { background-color: var(--color-bg); border-radius: var(--radius-xl); padding: var(--space-lg) var(--space-md) var(--space-md); }
+.v2 .pill { display: inline-block; font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-primary); background-color: var(--color-primary-soft); border-radius: var(--radius-full); padding: var(--space-xs) var(--space-sm); }
+.v2 .hero-title { font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); margin-top: var(--space-sm); }
+.v2 .dots { display: flex; gap: var(--space-xs); margin-top: var(--space-md); align-items: center; }
+.v2 .dots span:not(.dots-text) { height: var(--space-sm); width: var(--space-sm); border-radius: var(--radius-full); background-color: var(--color-primary-soft); }
+.v2 .dots span.done { background-color: var(--color-primary); }
+.v2 .dots span.now { width: var(--space-lg); background-color: var(--color-primary); }
+.v2 .dots-text { font-size: var(--font-size-sm); color: var(--color-text); margin-left: var(--space-sm); }
+.v2 .hero-text { font-size: var(--font-size-sm); color: var(--color-text-muted); margin-top: var(--space-sm); }
+.v2 .btn-pill { display: block; width: 100%; margin-top: var(--space-md); background-color: var(--color-primary); color: var(--color-on-primary); border: none; border-radius: var(--radius-full); font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); padding: var(--space-md); }
+.v2 .bubble { background-color: var(--color-primary-soft); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-xs); padding: var(--space-md); }
+.v2 .bubble-who { font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: var(--space-sm); padding-left: var(--space-xs); }
+.v2 .chip { display: inline-block; margin-top: var(--space-sm); font-size: var(--font-size-xs); color: var(--color-text); background-color: var(--color-surface); border-radius: var(--radius-full); padding: var(--space-xs) var(--space-sm); }
+.v2 .chip b { font-weight: var(--font-weight-semibold); }
+.v2 .status-pill { align-self: center; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); border-radius: var(--radius-full); padding: 0 var(--space-sm); color: var(--color-text-muted); background-color: var(--color-bg); white-space: nowrap; }
+.v2 .status-pill.now { color: var(--color-primary); background-color: var(--color-primary-soft); }
+
+/* =====================================================================
+   Varyant 3 · Büyük sayı: ilerleme ekranın en büyük öğesi
+   ===================================================================== */
+.v3 .hero { background-color: var(--color-surface); border-radius: var(--radius-xl); padding: var(--space-md); }
+.v3 .big { display: flex; align-items: flex-end; gap: var(--space-sm); }
+.v3 .big-num { font-size: var(--font-size-display); font-weight: var(--font-weight-semibold); line-height: 1; color: var(--color-primary); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+.v3 .big-of { padding-bottom: var(--space-sm); }
+.v3 .big-of b { display: block; font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); color: var(--color-text); }
+.v3 .big-of span { font-size: var(--font-size-xs); color: var(--color-text-muted); }
+.v3 .hero-title { font-family: var(--font-reading); font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); margin-top: var(--space-md); }
+.v3 .hero-text { font-size: var(--font-size-sm); color: var(--color-text-muted); margin-top: var(--space-xs); }
+.v3 .btn { display: block; width: 100%; margin-top: var(--space-md); background-color: var(--color-primary); color: var(--color-on-primary); border: none; border-radius: var(--radius-lg); font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); padding: var(--space-md); }
+.v3 .quote-big { font-family: var(--font-reading); font-size: var(--font-size-xl); line-height: var(--line-height-tight); color: var(--color-text); }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <div class="proto" role="group" aria-label="Tema">
+    <button type="button" data-theme-set="light" aria-pressed="true">Açık tema</button>
+    <button type="button" data-theme-set="dark" aria-pressed="false">Koyu tema</button>
+  </div>
+</div>
+
+<div class="variants">
+
+  <!-- ===================== VARYANT 1 ===================== -->
+  <section class="variant v1" aria-labelledby="l1">
+    <h1 class="v-label" id="l1">1. Renk bloğu</h1>
+    <p class="v-desc">Mor küçük işaretlerde değil, ekranın en önemli alanında büyük ve kendinden emin duruyor. Buton ters renkte.</p>
+    <div class="device">
+      <header class="topbar"><span class="wordmark">CaseELT</span><span class="topbar-meta">ELT 1. sınıf</span></header>
+      <main class="screen">
+        <section class="hero" aria-labelledby="h1t">
+          <p class="hero-label">Kaldığın yer, Vaka #02</p>
+          <h2 class="hero-title" id="h1t">Elif neden hiç konuşmuyor?</h2>
+          <div class="seg" role="img" aria-label="4 adımdan 3. adım"><span class="done"></span><span class="done"></span><span class="done"></span><span></span></div>
+          <p class="hero-text"><b>İskelet adımı.</b> 3 fikrin yerleşti, sırada akademik adları var.</p>
+          <button type="button" class="btn-inverse">İskelete devam et</button>
+        </section>
+        <section>
+          <h2 class="label">Son yazdığın fikir</h2>
+          <div class="card">
+            <p class="quote">“Arkadaşları güldü, artık konuşmak istemiyor.”</p>
+            <p class="concept"><b>Duyuşsal filtre</b> <em>(affective filter)</em></p>
+          </div>
+        </section>
+        <section>
+          <h2 class="label">Vakaların</h2>
+          <div class="card">
+            <ul class="list">
+              <li><span class="case-num">Vaka #02</span><span class="case-title">Elif neden hiç konuşmuyor?</span><span class="status">Adım 3 / 4</span></li>
+              <li><span class="case-num">Vaka #01</span><span class="case-title">“th” sesi neden “d” oluyor?</span><span class="status">Tamamlandı</span></li>
+            </ul>
+          </div>
+        </section>
+        <section class="growth">
+          <p>Düzeltici geri bildirim kavramını iki vakada da kullandın.</p>
+          <button type="button" class="link">Cümlelerini yan yana gör</button>
+        </section>
+      </main>
+    </div>
+  </section>
+
+  <!-- ===================== VARYANT 2 ===================== -->
+  <section class="variant v2" aria-labelledby="l2">
+    <h1 class="v-label" id="l2">2. Konuşma balonu</h1>
+    <p class="v-desc">Ürünün konusu konuşmak. Öğrencinin cümlesi bir sohbet balonunda, durumlar yuvarlak etiketlerde. Daha samimi ve hafif.</p>
+    <div class="device">
+      <header class="topbar"><span class="wordmark">CaseELT</span><span class="topbar-meta">ELT 1. sınıf</span></header>
+      <main class="screen">
+        <section class="hero" aria-labelledby="h2t">
+          <span class="pill">Kaldığın yer, Vaka #02</span>
+          <h2 class="hero-title" id="h2t">Elif neden hiç konuşmuyor?</h2>
+          <div class="dots" role="img" aria-label="4 adımdan 3. adım: iskelet"><span class="done"></span><span class="done"></span><span class="now"></span><span></span><span class="dots-text">İskelet</span></div>
+          <p class="hero-text">3 fikrin yerleşti. Sırada akademik adlarını görmek var.</p>
+          <button type="button" class="btn-pill">İskelete devam et</button>
+        </section>
+        <section>
+          <h2 class="label">Son yazdığın fikir</h2>
+          <div class="bubble">
+            <p class="quote">Arkadaşları güldü, artık konuşmak istemiyor.</p>
+            <span class="chip"><b>Duyuşsal filtre</b> (affective filter)</span>
+          </div>
+          <p class="bubble-who">Sen, Vaka #02 tartışmasında</p>
+        </section>
+        <section>
+          <h2 class="label">Vakaların</h2>
+          <div class="card">
+            <ul class="list">
+              <li><span class="case-num">Vaka #02</span><span class="case-title">Elif neden hiç konuşmuyor?</span><span class="status-pill now">Adım 3 / 4</span></li>
+              <li><span class="case-num">Vaka #01</span><span class="case-title">“th” sesi neden “d” oluyor?</span><span class="status-pill">Tamamlandı</span></li>
+            </ul>
+          </div>
+        </section>
+        <section class="growth">
+          <p>Düzeltici geri bildirim kavramını iki vakada da kullandın.</p>
+          <button type="button" class="link">Cümlelerini yan yana gör</button>
+        </section>
+      </main>
+    </div>
+  </section>
+
+  <!-- ===================== VARYANT 3 ===================== -->
+  <section class="variant v3" aria-labelledby="l3">
+    <h1 class="v-label" id="l3">3. Büyük sayı</h1>
+    <p class="v-desc">Canlılık ölçek farkından geliyor: hangi adımda olduğun ekranın en büyük öğesi. Öğrencinin cümlesi de büyük.</p>
+    <div class="device">
+      <header class="topbar"><span class="wordmark">CaseELT</span><span class="topbar-meta">ELT 1. sınıf</span></header>
+      <main class="screen">
+        <section class="hero" aria-labelledby="h3t">
+          <div class="big">
+            <span class="big-num" aria-hidden="true">3</span>
+            <div class="big-of"><b>İskelet</b><span>4 adımın üçüncüsü</span></div>
+          </div>
+          <h2 class="hero-title" id="h3t">Elif neden hiç konuşmuyor?</h2>
+          <p class="hero-text">Vaka #02. 3 fikrin yerleşti, sırada akademik adları var.</p>
+          <button type="button" class="btn">İskelete devam et</button>
+        </section>
+        <section>
+          <h2 class="label">Son yazdığın fikir</h2>
+          <p class="quote-big">“Arkadaşları güldü, artık konuşmak istemiyor.”</p>
+          <p class="concept"><b>Duyuşsal filtre</b> <em>(affective filter)</em></p>
+        </section>
+        <section>
+          <h2 class="label">Vakaların</h2>
+          <div class="card">
+            <ul class="list">
+              <li><span class="case-num">Vaka #02</span><span class="case-title">Elif neden hiç konuşmuyor?</span><span class="status">Adım 3 / 4</span></li>
+              <li><span class="case-num">Vaka #01</span><span class="case-title">“th” sesi neden “d” oluyor?</span><span class="status">Tamamlandı</span></li>
+            </ul>
+          </div>
+        </section>
+        <section class="growth">
+          <p>Düzeltici geri bildirim kavramını iki vakada da kullandın.</p>
+          <button type="button" class="link">Cümlelerini yan yana gör</button>
+        </section>
+      </main>
+    </div>
+  </section>
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    root.setAttribute('data-theme', 'light');
+    document.querySelectorAll('[data-theme-set]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        root.setAttribute('data-theme', b.dataset.themeSet);
+        document.querySelectorAll('[data-theme-set]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      });
+    });
+  })();
+</script>
+</body>
+</html>
